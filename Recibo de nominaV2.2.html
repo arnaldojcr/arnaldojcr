@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle Semanal y Recibos de Nómina - HyperMarket SLWA C.A.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --hm-dark: #1B4D2E;
+      --hm-med: #3C8038;
+      --hm-gold: #C59B27;
+      --hm-light-gold: #E5C558;
+    }
+    body { background: #f3f6f4; font-family: 'Segoe UI', system-ui, sans-serif; color: #1f2937; }
+    .bg-hm-dark { background-color: var(--hm-dark); }
+    .bg-hm-med { background-color: var(--hm-med); }
+    .bg-hm-gold { background-color: var(--hm-gold); }
+    .text-hm-dark { color: var(--hm-dark); }
+    .text-hm-light-gold { color: var(--hm-light-gold); }
+
+    .input-hm {
+      width: 100%; padding: 0.42rem 0.6rem; border: 1.5px solid #cbd5e1;
+      border-radius: 0.45rem; font-size: 0.82rem; background: #fff;
+    }
+    .input-hm:focus { outline: none; border-color: var(--hm-med); }
+    .card-hm { background: #fff; border-radius: 0.8rem; box-shadow: 0 2px 8px rgba(27,77,46,0.06); border-top: 4px solid var(--hm-dark); }
+
+    /* Estilo Detalle Semanal */
+    .semanal-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    .semanal-table th, .semanal-table td { border: 1px solid #334155; padding: 4px 6px; }
+    .semanal-date-row th {
+      background: #ffffff; font-weight: 800; font-size: 11px; color: #0f172a; text-align: center;
+      border-top: none; border-left: none; border-right: none; border-bottom: 1.5px solid #0f172a;
+    }
+    .semanal-head-row th { background: #cfe2ff; color: #0f172a; font-weight: 800; text-align: center; font-size: 12px; }
+    .semanal-sub-row th { background: #e2edff; color: #334155; font-weight: 700; font-size: 10px; text-align: center; padding: 2px 4px; }
+    .semanal-row-even { background: #ffffff; }
+    .semanal-row-odd { background: #eef4ff; }
+    .semanal-row-even:hover, .semanal-row-odd:hover { background: #fef9c3; }
+
+    .chk-turno {
+      appearance: none; -webkit-appearance: none;
+      width: 18px; height: 18px; border: 1.8px solid #475569; border-radius: 3px; background: #fff;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+    }
+    .chk-turno.t-blue { border-color: #2563eb; background: #eff6ff; }
+    .chk-turno.t-gray { border-color: #64748b; background: #f8fafc; }
+    .chk-turno:checked.t-blue { background: #2563eb; border-color: #1d4ed8; }
+    .chk-turno:checked.t-gray { background: #64748b; border-color: #475569; }
+    .chk-turno:checked::after { content: "✓"; color: #fff; font-size: 12px; font-weight: 900; line-height: 1; }
+
+    /* Estilo formal del Recibo de Pago Imprimible */
+    .recibo-paper {
+      background: #fff; border: 1.5px solid #1f2937; padding: 20px 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.45; color: #111827; max-width: 820px; margin: 0 auto 20px auto;
+    }
+    .recibo-paper .r-title {
+      text-align: center; font-weight: 900; font-size: 15px; letter-spacing: 1px;
+      border-top: 2px solid #111827; border-bottom: 2px solid #111827; padding: 5px 0; margin-bottom: 10px;
+    }
+    .recibo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-bottom: 10px; }
+    .recibo-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11.5px; }
+    .recibo-table th { border-top: 1.5px dashed #111827; border-bottom: 1.5px dashed #111827; padding: 5px 4px; text-align: left; }
+    .recibo-table td { padding: 3.5px 4px; }
+    .recibo-table th.num, .recibo-table td.num { text-align: right; }
+    .recibo-table th.cnt, .recibo-table td.cnt { text-align: center; }
+    .recibo-totals { border-top: 1.5px dashed #111827; border-bottom: 1.5px solid #111827; font-weight: 800; }
+    .recibo-neto { text-align: right; font-size: 14px; font-weight: 900; padding: 6px 4px; border-bottom: 2px solid #111827; }
+    .recibo-signs { display: flex; justify-content: space-between; gap: 30px; margin-top: 38px; text-align: center; font-size: 11px; }
+    .recibo-sign-box { flex: 1; }
+    .recibo-sign-line { border-top: 1px solid #111827; padding-top: 4px; }
+    .huella-box {
+      width: 68px; height: 76px; border: 1px dashed #6b7280; margin: 6px auto 0;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; color: #6b7280;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      #printAllContainer { display: block !important; }
+      .recibo-paper { border: 1px solid #000; page-break-after: always; margin: 0 auto 10px auto; }
+      .recibo-paper:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOGIN PIN -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 bg-[#1B4D2E]/95 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-[#C59B27] space-y-4">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-hm-dark text-[#E5C558] font-black text-xl flex items-center justify-center">HM</div>
+        <h1 class="text-lg font-extrabold text-hm-dark mt-2">Módulo de Nómina y Recibos</h1>
+        <p class="text-xs text-gray-500">HyperMarket SLWA, C.A. &bull; Semanal / Quincenal / Mensual</p>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">PIN de Administrador / RRHH</label>
+        <input type="password" id="pinInput" placeholder="Ingrese PIN (Ej: 1984)"
+          class="input-hm text-center font-mono tracking-widest text-base"
+          onkeydown="if(event.key==='Enter') loginNomina()" />
+        <p id="loginErr" class="hidden text-xs text-red-600 font-semibold mt-1 text-center"></p>
+      </div>
+      <button onclick="loginNomina()" id="btnLogin" class="w-full py-2.5 rounded-xl bg-hm-dark hover:bg-hm-med text-white font-bold text-sm cursor-pointer">
+        Ingresar
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER COMPACTO -->
+  <header class="bg-hm-dark text-white shadow-md border-b-4 border-[#C59B27] sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 id="hdrEmpresaTitulo" class="text-base sm:text-lg font-extrabold">HyperMarket SLWA C.A. — Control Semanal y Recibos</h1>
+        <p class="text-[11px] text-hm-light-gold">Nómina Semanal, Quincenal y Mensual &bull; Control de Turnos &bull; Recibo Imprimible</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openEmpresaModal()" class="px-3 py-1.5 rounded-lg bg-[#C59B27] hover:bg-amber-500 text-hm-dark text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-building mr-1"></i>Ficha Empresa
+        </button>
+        <div class="bg-black/25 border border-[#E5C558] rounded-lg px-2.5 py-1 flex items-center gap-2">
+          <span class="text-[10px] font-bold text-[#E5C558] uppercase">BCV Bs/$</span>
+          <input type="number" id="bcvRate" step="0.01" min="0.01" value="60.00" oninput="onBcvChanged()"
+            class="w-20 px-1.5 py-0.5 rounded bg-white text-hm-dark font-mono font-extrabold text-right text-xs" />
+          <button onclick="fetchBcv()" class="px-2 py-0.5 rounded bg-hm-gold text-hm-dark font-bold text-[11px] cursor-pointer">🔄</button>
+        </div>
+        <button onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">🔄 Sincronizar</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1 space-y-4 no-print">
+
+    <!-- RESUMEN EMPRESA Y PARÁMETROS DEL PERÍODO -->
+    <div class="card-hm p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+        <h2 class="text-xs font-extrabold uppercase text-hm-dark"><i class="fa-solid fa-building mr-1.5 text-[#C59B27]"></i>Datos de la Empresa y Período de Nómina</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="lunesBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-hm-dark text-[11px] font-bold">Lunes en período: 1</span>
+          <button onclick="openEmpresaModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-hm-dark text-[11px] font-bold cursor-pointer">
+            <i class="fa-solid fa-pen-to-square mr-1"></i>Editar Ficha Completa (Empresa)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Razón Social Empresa</label>
+          <input type="text" id="empEmpresa" value="HyperMarket SLWA, C.A." class="input-hm" onchange="syncQuickEmpresa()" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">RIF Empresa</label>
+          <input type="text" id="empRif" value="J-00000000-0" class="input-hm font-mono" onchange="syncQuickEmpresa()" />
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Dirección Fiscal de la Empresa</label>
+          <input type="text" id="empDir" value="Boraure, Municipio La Trinidad, Estado Yaracuy" class="input-hm" onchange="syncQuickEmpresa()" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Tipo de Nómina</label>
+          <select id="perTipo" class="input-hm font-bold text-hm-dark" onchange="onTipoPeriodoChange()">
+            <option value="7" selected>Semanal (7 días)</option>
+            <option value="15">Quincenal (15 días)</option>
+            <option value="30">Mensual (30 días)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Período Del</label>
+          <input type="date" id="perDesde" class="input-hm" onchange="onPeriodoRangoChange()" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Al</label>
+          <input type="date" id="perHasta" class="input-hm" onchange="onPeriodoRangoChange()" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Fecha de Pago</label>
+          <input type="date" id="fechaPago" class="input-hm" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Cestaticket Mensual ($)</label>
+          <input type="number" id="cestaUsd" value="40" step="1" min="0" class="input-hm font-mono" onchange="recalcularNomina()" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-600 mb-0.5">Base en hoja Empleados es:</label>
+          <select id="baseMode" class="input-hm" onchange="recalcularNomina()">
+            <option value="mensual_bs">Mensual en Bs.</option>
+            <option value="semanal_usd" selected>Semanal en USD ($ × BCV)</option>
+            <option value="mensual_usd">Mensual en USD ($ × BCV)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA DE FILTROS Y ACCIONES -->
+    <div class="card-hm p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filtSucursal" class="input-hm !w-48" onchange="renderAllViews()"><option value="">Todas las sucursales</option></select>
+        <input type="text" id="filtSearch" placeholder="Buscar trabajador o C.I..." class="input-hm !w-48" oninput="renderAllViews()" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openGlobalConceptosModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-sliders mr-1 text-[#E5C558]"></i>Activar / Editar Asig. y Ded.
+        </button>
+        <button onclick="guardarNominaSheets()" class="px-3.5 py-2 rounded-lg bg-hm-gold hover:bg-amber-600 text-hm-dark text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar en Sheets
+        </button>
+        <button onclick="exportarExcel()" class="px-3.5 py-2 rounded-lg bg-hm-med hover:bg-hm-dark text-white text-xs font-bold cursor-pointer">
+          <i class="fa-solid fa-file-excel mr-1"></i>Excel
+        </button>
+        <button onclick="imprimirTodosRecibos()" class="px-4 py-2 rounded-lg bg-hm-dark hover:bg-hm-med text-white text-xs font-bold cursor-pointer">
+          <i class="fa-solid fa-print mr-1 text-[#E5C558]"></i>Imprimir Todos los Recibos
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="card-hm p-3.5"><span class="text-xs text-gray-500 font-semibold">Trabajadores</span><b id="kpiTrab" class="block text-xl font-black text-hm-dark">0</b></div>
+      <div class="card-hm p-3.5"><span class="text-xs text-gray-500 font-semibold">Total Asignaciones</span><b id="kpiAsig" class="block text-xl font-black text-emerald-700">Bs. 0,00</b></div>
+      <div class="card-hm p-3.5 border-t-red-600"><span class="text-xs text-gray-500 font-semibold">Total Deducciones</span><b id="kpiDed" class="block text-xl font-black text-red-700">Bs. 0,00</b></div>
+      <div class="card-hm p-3.5 border-t-[#C59B27]"><span class="text-xs text-gray-500 font-semibold">Neto Total a Pagar</span><b id="kpiNeto" class="block text-xl font-black text-hm-dark">Bs. 0,00</b></div>
+    </div>
+
+    <!-- MODELO DETALLE SEMANAL -->
+    <div class="card-hm overflow-hidden">
+      <div class="px-4 py-3 bg-slate-50 border-b flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-black text-hm-dark uppercase tracking-wide">
+            <i class="fa-solid fa-calendar-week mr-1.5 text-[#C59B27]"></i>Detalle Semanal — Registro de Turnos (Turno 01 / Turno 02)
+          </h2>
+          <p class="text-[11px] text-gray-500">Cada día muestra 2 cuadros: izquierda <b>Turno 01 (T1)</b> y derecha <b>Turno 02 (T2)</b>. Para pago semanal se toma asistencia de <b>Lunes a Viernes</b> (si trabaja ≤ 3 días no cobra los 2 días de descanso).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="cambiarSemana(-7)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-chevron-left mr-1"></i>Sem. Ant.
+          </button>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-gray-600">Semana del:</span>
+            <input type="date" id="semanaFechaRef" class="input-hm !w-36 !py-1" onchange="onSemanaChange()" />
+          </div>
+          <button onclick="cambiarSemana(7)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">
+            Sem. Sig.<i class="fa-solid fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto p-2">
+        <table class="semanal-table" id="tablaDetalleSemanal">
+          <thead>
+            <tr id="semanalDatesRow" class="semanal-date-row"></tr>
+            <tr class="semanal-head-row">
+              <th style="min-width:200px; text-align:left;">Nombres y Apellidos</th>
+              <th style="min-width:65px;">Base</th>
+              <th colspan="2">Lunes</th>
+              <th colspan="2">Martes</th>
+              <th colspan="2">Miércoles</th>
+              <th colspan="2">Jueves</th>
+              <th colspan="2">Viernes</th>
+              <th colspan="2">Sábado</th>
+              <th colspan="2">Domingo</th>
+              <th style="min-width:75px;">Resumen</th>
+              <th style="min-width:105px;">Neto a Pagar</th>
+              <th style="min-width:215px;">Acciones</th>
+            </tr>
+            <tr class="semanal-sub-row">
+              <th>Trabajador</th>
+              <th>Monto</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>T1</th><th>T2</th>
+              <th>L-V / Desc</th>
+              <th>Bs.</th>
+              <th>Conceptos / Recibo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySemanal"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL GLOBAL: ACTIVAR / EDITAR ASIGNACIONES Y DEDUCCIONES -->
+  <div id="globalConceptosModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-t-4 border-[#C59B27]">
+      <div class="bg-hm-dark text-white px-5 py-3 flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-sm"><i class="fa-solid fa-sliders mr-1.5 text-[#E5C558]"></i>Cambios Globales — Activar y Editar Asignaciones y Deducciones</h3>
+          <p class="text-[11px] text-hm-light-gold">Aplica parámetros, horas, días, bonos y porcentajes a toda la nómina.</p>
+        </div>
+        <button onclick="closeGlobalConceptosModal()" class="px-2.5 py-1 rounded bg-white/15 text-white text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border">
+          <div>
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-gray-700 mb-1 cursor-pointer">
+              <input type="checkbox" id="g_applySal" class="accent-[#1B4D2E]" />
+              <span>Aplicar Salario Mensual (Bs.)</span>
+            </label>
+            <input type="number" id="g_salMensual" step="0.01" min="0" placeholder="Opcional si marca casilla" class="input-hm font-mono text-right" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Días del Período (001)</label>
+            <input type="number" id="g_dias" step="1" min="0" class="input-hm font-mono text-center" />
+          </div>
+          <div class="flex items-end">
+            <label class="w-full py-2 px-2.5 rounded-lg bg-blue-50 border border-blue-300 text-blue-800 text-[11px] font-bold cursor-pointer flex items-center gap-2">
+              <input type="checkbox" id="g_usarDiasMarcados" checked class="accent-blue-700" />
+              <span>Usar asistencia Lun-Vie c/u</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- ASIGNACIONES GLOBAL -->
+          <div class="border rounded-xl p-3.5 bg-emerald-50/30 space-y-2.5">
+            <h4 class="font-extrabold text-emerald-800 uppercase border-b pb-1">Asignaciones</h4>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c001" class="accent-[#1B4D2E] mr-1.5" /><b>001/002</b> Salario + Descanso</label>
+              <span class="text-[11px] text-gray-500">Por Lun-Vie</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c002" class="accent-[#1B4D2E] mr-1.5" /><b>005</b> H. Extras</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_he" step="0.5" min="0" title="Horas Extras" class="input-hm !w-16 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">h</span>
+                <input type="number" id="g_hePct" step="1" min="0" title="Porcentaje recargo" class="input-hm !w-14 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c003" class="accent-[#1B4D2E] mr-1.5" /><b>006</b> Bono Noc.</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_bn" step="0.5" min="0" title="Horas Bono Nocturno" class="input-hm !w-16 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">h</span>
+                <input type="number" id="g_bnPct" step="1" min="0" title="Porcentaje recargo" class="input-hm !w-14 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c004" class="accent-[#1B4D2E] mr-1.5" /><b>003</b> Cestaticket</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_dc" step="1" min="0" title="Cantidad Cestaticket" class="input-hm !w-16 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">u</span>
+                <input type="number" id="g_cestaUsd" step="1" min="0" title="USD Mensual" class="input-hm !w-14 text-center font-mono" />
+                <span class="text-[10px] text-gray-500">$</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c005" class="accent-[#1B4D2E] mr-1.5" /><b>004</b> Bono Asist.</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_ba" step="0.01" min="0" placeholder="Auto" class="input-hm !w-28 text-right font-mono" />
+                <span class="text-[10px] text-gray-500">Bs</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEDUCCIONES GLOBAL -->
+          <div class="border rounded-xl p-3.5 bg-red-50/30 space-y-2.5">
+            <h4 class="font-extrabold text-red-800 uppercase border-b pb-1">Deducciones</h4>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c101" class="accent-red-700 mr-1.5" /><b>101</b> IVSS</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_ivssPct" step="0.1" min="0" class="input-hm !w-20 text-right font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c102" class="accent-red-700 mr-1.5" /><b>102</b> RPE / Paro Forzoso</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_rpePct" step="0.1" min="0" class="input-hm !w-20 text-right font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c103" class="accent-red-700 mr-1.5" /><b>103</b> FAOV</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_faovPct" step="0.1" min="0" class="input-hm !w-20 text-right font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="g_c104" class="accent-red-700 mr-1.5" /><b>104</b> ISLR</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="g_islrPct" step="0.5" min="0" max="34" class="input-hm !w-20 text-right font-mono" />
+                <span class="text-[10px] text-gray-500">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-slate-100 cursor-pointer font-semibold text-slate-700">
+          <input type="checkbox" id="g_resetOverrides" checked class="accent-[#1B4D2E]" />
+          <span>Sobrescribir configuraciones individuales previas y aplicar estos cambios a todos los trabajadores.</span>
+        </label>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t flex justify-end gap-2">
+        <button onclick="closeGlobalConceptosModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">Cancelar</button>
+        <button onclick="saveGlobalConceptos()" class="px-4 py-2 rounded-lg bg-hm-dark hover:bg-hm-med text-white text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-check mr-1 text-[#E5C558]"></i>Aplicar a Toda la Nómina
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INDIVIDUAL POR TRABAJADOR: EDITAR ASIGNACIONES Y DEDUCCIONES -->
+  <div id="empConceptosModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-t-4 border-[#1B4D2E]">
+      <div class="bg-hm-dark text-white px-5 py-3 flex justify-between items-center">
+        <div>
+          <h3 id="ec_titulo" class="font-extrabold text-sm">Editar Asignaciones y Deducciones</h3>
+          <p id="ec_subtitulo" class="text-[11px] text-hm-light-gold"></p>
+        </div>
+        <button onclick="closeEmpConceptosModal()" class="px-2.5 py-1 rounded bg-white/15 text-white text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Salario Mensual Equiv. (Bs.)</label>
+            <input type="number" id="ec_salMensual" step="0.01" min="0" class="input-hm font-mono text-right" oninput="previewEmpConceptos()" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-600 mb-1">Días Pagados (Lab. + Desc.)</label>
+            <input type="number" id="ec_dias" step="1" min="0" class="input-hm font-mono text-center" oninput="DIAS_MANUALLY_EDITED=true; previewEmpConceptos()" />
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="usarDiasSemanaEnModal()" class="w-full py-2 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-800 text-[11px] font-bold cursor-pointer">
+              <i class="fa-solid fa-calendar-check mr-1"></i>Asist. Lun-Vie (<span id="ec_diasSem">0d + 0d</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- ASIGNACIONES TRABAJADOR -->
+          <div class="border rounded-xl p-3.5 bg-emerald-50/30 space-y-2.5">
+            <h4 class="font-extrabold text-emerald-800 uppercase border-b pb-1">Asignaciones</h4>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c001" onchange="previewEmpConceptos()" class="accent-[#1B4D2E] mr-1" /><b>001/002</b> Salario + Descanso</label>
+              <span id="ec_p001" class="font-mono font-bold text-emerald-700">Bs. 0,00</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c002" onchange="previewEmpConceptos()" class="accent-[#1B4D2E] mr-1" /><b>005</b> H. Extras</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="ec_he" step="0.5" min="0" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">h</span>
+                <input type="number" id="ec_hePct" step="1" min="0" class="input-hm !w-12 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p002" class="font-mono text-emerald-700 w-16 text-right">0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c003" onchange="previewEmpConceptos()" class="accent-[#1B4D2E] mr-1" /><b>006</b> Bono Noc.</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="ec_bn" step="0.5" min="0" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">h</span>
+                <input type="number" id="ec_bnPct" step="1" min="0" class="input-hm !w-12 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p003" class="font-mono text-emerald-700 w-16 text-right">0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c004" onchange="previewEmpConceptos()" class="accent-[#1B4D2E] mr-1" /><b>003</b> Cestaticket</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="ec_dc" step="1" min="0" class="input-hm !w-14 text-center font-mono" oninput="DC_MANUALLY_EDITED=true; previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">u</span>
+                <input type="number" id="ec_cestaUsd" step="1" min="0" class="input-hm !w-12 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">$</span>
+                <span id="ec_p004" class="font-mono text-emerald-700 w-16 text-right">0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c005" onchange="previewEmpConceptos()" class="accent-[#1B4D2E] mr-1" /><b>004</b> Bono Asist.</label>
+              <div class="flex items-center gap-1">
+                <input type="number" id="ec_ba" step="0.01" min="0" class="input-hm !w-28 text-right font-mono" oninput="BA_MANUALLY_EDITED=true; previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">Bs</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEDUCCIONES TRABAJADOR -->
+          <div class="border rounded-xl p-3.5 bg-red-50/30 space-y-2.5">
+            <h4 class="font-extrabold text-red-800 uppercase border-b pb-1">Deducciones</h4>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c101" onchange="previewEmpConceptos()" class="accent-red-700 mr-1" /><b>101</b> IVSS</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="ec_ivssPct" step="0.1" min="0" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p101" class="font-mono font-bold text-red-700 w-20 text-right">Bs. 0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c102" onchange="previewEmpConceptos()" class="accent-red-700 mr-1" /><b>102</b> RPE</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="ec_rpePct" step="0.1" min="0" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p102" class="font-mono font-bold text-red-700 w-20 text-right">Bs. 0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c103" onchange="previewEmpConceptos()" class="accent-red-700 mr-1" /><b>103</b> FAOV</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="ec_faovPct" step="0.1" min="0" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p103" class="font-mono font-bold text-red-700 w-20 text-right">Bs. 0,00</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="cursor-pointer"><input type="checkbox" id="ec_c104" onchange="previewEmpConceptos()" class="accent-red-700 mr-1" /><b>104</b> ISLR</label>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="ec_islr" step="0.5" min="0" max="34" class="input-hm !w-14 text-center font-mono" oninput="previewEmpConceptos()" />
+                <span class="text-[10px] text-gray-500">%</span>
+                <span id="ec_p104" class="font-mono font-bold text-red-700 w-20 text-right">Bs. 0,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-slate-100 p-3 rounded-xl text-center">
+          <div><span class="text-[11px] text-gray-500 block">Total Asignaciones</span><b id="ec_totAsig" class="text-sm font-black text-emerald-700">Bs. 0,00</b></div>
+          <div><span class="text-[11px] text-gray-500 block">Total Deducciones</span><b id="ec_totDed" class="text-sm font-black text-red-700">Bs. 0,00</b></div>
+          <div><span class="text-[11px] text-gray-500 block">Neto a Pagar</span><b id="ec_neto" class="text-sm font-black text-hm-dark">Bs. 0,00</b></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t flex flex-wrap justify-end gap-2">
+        <button onclick="closeEmpConceptosModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">Cancelar</button>
+        <button onclick="saveEmpConceptos(false)" class="px-4 py-2 rounded-lg bg-hm-med hover:bg-hm-dark text-white text-xs font-bold cursor-pointer">
+          <i class="fa-solid fa-check mr-1"></i>Guardar Cambios
+        </button>
+        <button onclick="saveEmpConceptos(true)" class="px-4 py-2 rounded-lg bg-hm-dark hover:bg-hm-med text-white text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-file-invoice-dollar mr-1 text-[#E5C558]"></i>Guardar y Generar Recibo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FICHA COMPLETA DE LA EMPRESA (HOJA "Empresa") -->
+  <div id="empresaModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-t-4 border-[#C59B27]">
+      <div class="bg-hm-dark text-white px-5 py-3 flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-sm"><i class="fa-solid fa-building mr-1.5 text-[#E5C558]"></i>Datos de la Empresa (Hoja "Empresa" en Google Sheets)</h3>
+          <p class="text-[11px] text-hm-light-gold">Esta información alimenta automáticamente los recibos de pago, constancias y reportes.</p>
+        </div>
+        <button onclick="closeEmpresaModal()" class="px-2.5 py-1 rounded bg-white/15 text-white text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-gray-700 mb-1">Razón Social Completa</label><input type="text" id="f_Razon_Social" class="input-hm" /></div>
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">RIF</label><input type="text" id="f_RIF" class="input-hm font-mono" /></div>
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">Ciudad / Estado (Emisión)</label><input type="text" id="f_Ciudad_Estado" class="input-hm" /></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-gray-700 mb-1">Dirección Fiscal Completa</label><input type="text" id="f_Direccion_Fiscal" class="input-hm" /></div>
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">Teléfono(s)</label><input type="text" id="f_Telefono" class="input-hm" /></div>
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">Correo Electrónico</label><input type="email" id="f_Correo" class="input-hm" /></div>
+        </div>
+
+        <div class="border-t pt-3">
+          <h4 class="text-xs font-extrabold uppercase text-hm-dark mb-2">Registros Parafiscales y Laborales</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">N° Patronal IVSS</label><input type="text" id="f_Nro_IVSS" class="input-hm font-mono" /></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">N° FAOV / BANAVIH</label><input type="text" id="f_Nro_FAOV" class="input-hm font-mono" /></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">N° NIL / RNET</label><input type="text" id="f_Nro_RNET_NIL" class="input-hm font-mono" /></div>
+          </div>
+        </div>
+
+        <div class="border-t pt-3">
+          <h4 class="text-xs font-extrabold uppercase text-hm-dark mb-2">Firmante Autorizado (Sello y Firma en Recibos)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">Nombre del Representante</label><input type="text" id="f_Representante_Nombre" class="input-hm" /></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">C.I. del Representante</label><input type="text" id="f_Representante_CI" class="input-hm font-mono" /></div>
+            <div><label class="block text-xs font-bold text-gray-700 mb-1">Cargo</label><input type="text" id="f_Representante_Cargo" class="input-hm" /></div>
+          </div>
+        </div>
+
+        <div class="border-t pt-3 grid grid-cols-1 gap-3">
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">Logo URL (opcional)</label><input type="url" id="f_Logo_URL" class="input-hm" /></div>
+          <div><label class="block text-xs font-bold text-gray-700 mb-1">Nota Legal al Pie del Recibo</label><textarea id="f_Nota_Recibo" rows="2" class="input-hm"></textarea></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t flex flex-wrap justify-end gap-2">
+        <button onclick="closeEmpresaModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">Cancelar</button>
+        <button onclick="saveEmpresaModal(true)" class="px-4 py-2 rounded-lg bg-hm-dark hover:bg-hm-med text-white text-xs font-extrabold cursor-pointer">
+          <i class="fa-solid fa-cloud-arrow-up mr-1 text-[#E5C558]"></i>Guardar en Hoja "Empresa" (Sheets)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVISUALIZACIÓN INDIVIDUAL DE RECIBO -->
+  <div id="reciboModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-hm-dark text-white px-4 py-3 flex justify-between items-center">
+        <span class="font-bold text-sm">Recibo de Pago de Nómina Generado</span>
+        <div class="flex gap-2">
+          <button onclick="editarDesdeReciboModal()" class="px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-sliders mr-1"></i>Asig. / Ded.</button>
+          <button onclick="enviarReciboWhatsApp()" class="px-3 py-1.5 rounded bg-[#25d366] text-white text-xs font-bold cursor-pointer"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
+          <button onclick="imprimirReciboActual()" class="px-3 py-1.5 rounded bg-hm-gold text-hm-dark text-xs font-bold cursor-pointer"><i class="fa-solid fa-print mr-1"></i>Imprimir / PDF</button>
+          <button onclick="cerrarReciboModal()" class="px-2.5 py-1 rounded bg-white/15 text-white text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="modalReciboBody" class="p-4 overflow-y-auto bg-gray-100"></div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR OCULTO SOLO PARA IMPRESIÓN -->
+  <div id="printAllContainer" class="hidden p-4"></div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPIuIEEgfzPrpM1OKNIFX_K3Oku8Qj9f3PiQXG80e7lj1n3cBX12NDe0mP-H2copQ/exec";
+  const KEY_EMPRESA = "hm_slwa_empresa_fiscal_v2";
+  const KEY_BCV = "hm_slwa_recibo_bcv_v1";
+  const KEY_CONCEPTOS = "hm_slwa_conceptos_cfg_v2";
+  const SALARIO_LEGAL_MENSUAL_BS = 130.00; // Salario base diario: Bs. 130,00 / 30 = Bs. 4,33
+  const DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+  const EMPRESA_DEFAULTS = {
+    Razon_Social: "HyperMarket SLWA, C.A.",
+    RIF: "J-00000000-0",
+    Direccion_Fiscal: "Boraure, Municipio La Trinidad, Estado Yaracuy",
+    Telefono: "",
+    Correo: "",
+    Ciudad_Estado: "Boraure, Estado Yaracuy",
+    Nro_IVSS: "",
+    Nro_FAOV: "",
+    Nro_RNET_NIL: "",
+    Representante_Nombre: "",
+    Representante_CI: "",
+    Representante_Cargo: "Recursos Humanos / Gerencia",
+    Nota_Recibo: "Recibí conforme el monto neto arriba indicado, correspondiente a mi remuneración y demás beneficios del período señalado, sin tener nada que reclamar.",
+    Logo_URL: ""
+  };
+
+  let GLOBAL_CONCEPT_CFG = {
+    c001: true,
+    c002: true, heDefault: 0, hePct: 50,
+    c003: true, bnDefault: 0, bnPct: 30,
+    c004: true,
+    c005: true, baDefault: 0,
+    c101: true, ivssPct: 4.0,
+    c102: true, rpePct: 0.5,
+    c103: true, faovPct: 1.0,
+    c104: true, islrDefaultPct: 0
+  };
+
+  let EMPRESA_DATA = { ...EMPRESA_DEFAULTS };
+  let ADMIN_PIN = "";
+  let RAW_EMPLEADOS = [];
+  let RAW_ASISTENCIA = [];
+  let RAW_PERMISOS = [];
+  let NOMINA_ROWS = [];
+  let CURRENT_RECIBO_IDX = -1;
+  let CURRENT_EDIT_IDX = -1;
+  let CURRENT_WEEK_MONDAY = "";
+  let BA_MANUALLY_EDITED = false;
+  let DIAS_MANUALLY_EDITED = false;
+  let DC_MANUALLY_EDITED = false;
+
+  const fmtVE = n => (Number(n) || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const parseNum = v => {
+    const s = String(v || "0").trim();
+    if (s.includes(",") && s.includes(".")) return parseFloat(s.replace(/\./g, "").replace(",", ".")) || 0;
+    if (s.includes(",")) return parseFloat(s.replace(",", ".")) || 0;
+    return parseFloat(s) || 0;
+  };
+  function ddmmyyyyToIso(str) {
+    const m = String(str || "").match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  }
+  function isoToDdmmyyyy(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+  }
+  function getMondayIso(isoStr) {
+    const d = new Date((isoStr || new Date().toISOString().slice(0, 10)) + "T12:00:00Z");
+    const day = d.getUTCDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setUTCDate(d.getUTCDate() + diff);
+    return d.toISOString().slice(0, 10);
+  }
+  function addDaysIso(isoStr, days) {
+    const d = new Date(isoStr + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function getWeekDates(mondayIso) {
+    return DAY_NAMES.map((name, i) => {
+      const iso = addDaysIso(mondayIso, i);
+      return { iso, ddmmyyyy: isoToDdmmyyyy(iso), name };
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const savedBcv = localStorage.getItem(KEY_BCV);
+    if (savedBcv && parseFloat(savedBcv) > 0) document.getElementById("bcvRate").value = parseFloat(savedBcv).toFixed(2);
+    else fetchBcv(true);
+
+    try {
+      const localEmp = JSON.parse(localStorage.getItem(KEY_EMPRESA) || "null");
+      if (localEmp) EMPRESA_DATA = { ...EMPRESA_DEFAULTS, ...localEmp };
+      const localCfg = JSON.parse(localStorage.getItem(KEY_CONCEPTOS) || "null");
+      if (localCfg) GLOBAL_CONCEPT_CFG = { ...GLOBAL_CONCEPT_CFG, ...localCfg };
+    } catch (e) {}
+    applyEmpresaToUI();
+
+    const now = new Date();
+    const todayIso = now.toISOString().slice(0, 10);
+    document.getElementById("fechaPago").value = todayIso;
+
+    CURRENT_WEEK_MONDAY = getMondayIso(todayIso);
+    document.getElementById("semanaFechaRef").value = CURRENT_WEEK_MONDAY;
+
+    aplicarRangoSegunTipo(7);
+    renderSemanalDateHeaders();
+  });
+
+  function aplicarRangoSegunTipo(dias) {
+    const now = new Date();
+    const yyyy = now.getFullYear(), mm = String(now.getMonth() + 1).padStart(2, "0");
+    const lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+
+    if (dias === 7) {
+      document.getElementById("perDesde").value = CURRENT_WEEK_MONDAY;
+      document.getElementById("perHasta").value = addDaysIso(CURRENT_WEEK_MONDAY, 6);
+    } else if (dias === 15) {
+      if (now.getDate() <= 15) {
+        document.getElementById("perDesde").value = `${yyyy}-${mm}-01`;
+        document.getElementById("perHasta").value = `${yyyy}-${mm}-15`;
+      } else {
+        document.getElementById("perDesde").value = `${yyyy}-${mm}-16`;
+        document.getElementById("perHasta").value = `${yyyy}-${mm}-${String(lastDay).padStart(2, "0")}`;
+      }
+    } else {
+      document.getElementById("perDesde").value = `${yyyy}-${mm}-01`;
+      document.getElementById("perHasta").value = `${yyyy}-${mm}-${String(lastDay).padStart(2, "0")}`;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // GESTIÓN DE LA HOJA "Empresa"
+  // ---------------------------------------------------------------------------
+  function applyEmpresaToUI() {
+    document.getElementById("empEmpresa").value = EMPRESA_DATA.Razon_Social || "";
+    document.getElementById("empRif").value = EMPRESA_DATA.RIF || "";
+    document.getElementById("empDir").value = EMPRESA_DATA.Direccion_Fiscal || "";
+    document.getElementById("hdrEmpresaTitulo").innerText = `${EMPRESA_DATA.Razon_Social || "HyperMarket SLWA C.A."} — Control Semanal y Recibos`;
+    localStorage.setItem(KEY_EMPRESA, JSON.stringify(EMPRESA_DATA));
+  }
+
+  function syncQuickEmpresa() {
+    EMPRESA_DATA.Razon_Social = document.getElementById("empEmpresa").value.trim();
+    EMPRESA_DATA.RIF = document.getElementById("empRif").value.trim();
+    EMPRESA_DATA.Direccion_Fiscal = document.getElementById("empDir").value.trim();
+    applyEmpresaToUI();
+  }
+
+  function openEmpresaModal() {
+    Object.keys(EMPRESA_DEFAULTS).forEach(k => {
+      const el = document.getElementById("f_" + k);
+      if (el) el.value = EMPRESA_DATA[k] !== undefined ? EMPRESA_DATA[k] : EMPRESA_DEFAULTS[k];
+    });
+    document.getElementById("empresaModal").classList.remove("hidden");
+  }
+
+  function closeEmpresaModal() { document.getElementById("empresaModal").classList.add("hidden"); }
+
+  async function saveEmpresaModal(sendToSheets) {
+    Object.keys(EMPRESA_DEFAULTS).forEach(k => {
+      const el = document.getElementById("f_" + k);
+      if (el) EMPRESA_DATA[k] = el.value.trim();
+    });
+    applyEmpresaToUI();
+    closeEmpresaModal();
+
+    if (sendToSheets && ADMIN_PIN) {
+      await fetch(SCRIPT_URL, {
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ module: "admin", adminPin: ADMIN_PIN, action: "saveEmpresa", empresa: EMPRESA_DATA })
+      });
+      showToast("Datos guardados en la hoja 'Empresa' de HyperMarket_SLWA.", "success");
+    } else {
+      showToast("Datos de empresa actualizados localmente.", "info");
+    }
+  }
+
+  function onBcvChanged() {
+    const v = parseFloat(document.getElementById("bcvRate").value);
+    if (v > 0) localStorage.setItem(KEY_BCV, String(v));
+    recalcularNomina();
+  }
+
+  async function fetchBcv(silent = false) {
+    try {
+      const r = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
+      const j = await r.json();
+      const rate = parseFloat(j && (j.promedio || j.venta || j.precio));
+      if (rate > 0) {
+        document.getElementById("bcvRate").value = rate.toFixed(2);
+        localStorage.setItem(KEY_BCV, String(rate));
+        if (NOMINA_ROWS.length) recalcularNomina();
+        if (!silent) showToast(`Tasa BCV: Bs. ${fmtVE(rate)}`, "success");
+      }
+    } catch (e) { if (!silent) showToast("No se pudo consultar DolarApi.", "error"); }
+  }
+
+  async function loginNomina() {
+    const pin = document.getElementById("pinInput").value.trim();
+    if (!pin) return;
+    const btn = document.getElementById("btnLogin"), err = document.getElementById("loginErr");
+    btn.disabled = true; btn.innerText = "Verificando..."; err.classList.add("hidden");
+    ADMIN_PIN = pin;
+    const res = await loadData();
+    if (res.ok) {
+      document.getElementById("loginOverlay").classList.add("hidden");
+    } else {
+      ADMIN_PIN = "";
+      err.innerText = res.message || "PIN incorrecto.";
+      err.classList.remove("hidden");
+    }
+    btn.disabled = false; btn.innerText = "Ingresar";
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?module=admin&action=bootstrap&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`);
+      const json = await res.json();
+      if (json.status !== "ok") return { ok: false, message: json.message };
+
+      RAW_EMPLEADOS = json.empleados || [];
+      RAW_ASISTENCIA = json.asistencia || [];
+      RAW_PERMISOS = json.permisos || [];
+
+      if (json.empresa && Object.keys(json.empresa).length) {
+        EMPRESA_DATA = { ...EMPRESA_DEFAULTS, ...json.empresa };
+        applyEmpresaToUI();
+      }
+
+      const sucs = [...new Set(RAW_EMPLEADOS.map(e => e.Sucursal).filter(Boolean))];
+      const selSuc = document.getElementById("filtSucursal");
+      selSuc.innerHTML = `<option value="">Todas las sucursales</option>` + sucs.map(s => `<option value="${s}">${s}</option>`).join("");
+
+      construirFilasNomina();
+      showToast("Datos de Empresa, Empleados y Asistencias sincronizados.", "success");
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, message: "Error de conexión: " + e.message };
+    }
+  }
+
+  function countMondaysInRange(isoA, isoB) {
+    if (!isoA || !isoB || isoB < isoA) return 1;
+    let d = new Date(isoA + "T12:00:00Z"), end = new Date(isoB + "T12:00:00Z"), count = 0;
+    while (d <= end) {
+      if (d.getUTCDay() === 1) count++;
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    return count;
+  }
+
+  function parseHour24(horaStr) {
+    const m = String(horaStr || "").match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|a\.?\s*m\.?|p\.?\s*m\.?)?/i);
+    if (!m) return null;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10) || 0;
+    const mer = (m[3] || "").replace(/[^a-z]/gi, "").toLowerCase();
+    if (mer === "pm" && h < 12) h += 12;
+    if (mer === "am" && h === 12) h = 0;
+    return h + min / 60;
+  }
+
+  function matchTurnoLabel(txt) {
+    const s = String(txt || "").trim();
+    if (!s) return null;
+    const t1 = /turno\s*0?1|\bt1\b|mañana|diurno|apertura/i.test(s) || s === "1" || s === "01";
+    const t2 = /turno\s*0?2|\bt2\b|tarde|vespertino|nocturno|cierre/i.test(s) || s === "2" || s === "02";
+    return { t1, t2 };
+  }
+
+  function detectarTurnosEnFecha(r, dayIso) {
+    let t1 = false, t2 = false;
+    RAW_ASISTENCIA.forEach(a => {
+      const iso = ddmmyyyyToIso(a.Fecha);
+      if (iso !== dayIso) return;
+      const matchEmp = (a.ID_Unico && r.id && a.ID_Unico === r.id) || (a.Empleado && a.Empleado === r.nombre);
+      if (!matchEmp) return;
+
+      const accion = String(a.Accion || "").toUpperCase();
+      const turnoCampo = a.Turno || a.turno || a.Horario || a.Jornada || "";
+      const parsed = matchTurnoLabel(turnoCampo);
+
+      if (accion === "ENTRADA" || !accion) {
+        if (parsed && (parsed.t1 || parsed.t2)) {
+          if (parsed.t1) t1 = true;
+          if (parsed.t2) t2 = true;
+        } else {
+          const h24 = parseHour24(a.Hora || a.Hora_Entrada || a.Timestamp || "");
+          if (h24 !== null) {
+            if (h24 < 12.5) t1 = true;
+            else t2 = true;
+          }
+        }
+      } else if (parsed && (parsed.t1 || parsed.t2)) {
+        if (parsed.t1) t1 = true;
+        if (parsed.t2) t2 = true;
+      }
+    });
+    return { t1, t2 };
+  }
+
+  // Regla 1 y 2: Asistencia Lunes a Viernes; si trabaja <= 3 días, no se cancelan los 2 días de descanso
+  function recalcularDiasAsistencia(r) {
+    r.t1Count = r.weekDays.filter(d => d.t1).length;
+    r.t2Count = r.weekDays.filter(d => d.t2).length;
+    r.diasSemanaMarcados = r.weekDays.filter(d => d.t1 || d.t2).length;
+    r.turnosSemanaTotal = r.t1Count + r.t2Count;
+    r.turno01 = r.t1Count > 0;
+    r.turno02 = r.t2Count > 0;
+
+    // 1.- Salario días laborados: asistencia de Lunes a Viernes (índices 0..4)
+    r.diasLunVie = r.weekDays.slice(0, 5).filter(d => d.t1 || d.t2).length;
+    // 2.- Descanso semanal obligatorio: si trabaja solo 3 días (o menos) de Lun-Vie, 0 días de descanso; 4 o 5 días => 2 días
+    r.diasDescanso = r.diasLunVie >= 4 ? 2 : 0;
+
+    const perTipo = parseInt(document.getElementById("perTipo").value, 10) || 7;
+    if (!r._manualDias) {
+      r.dias = perTipo === 7 ? (r.diasLunVie + r.diasDescanso) : perTipo;
+    }
+    if (!r._manualDc) {
+      // 3.- Para el cálculo de Cesta Ticket Socialista en cantidad se colocará 1 (0 si no asistió)
+      r.diasCesta = (perTipo === 7 && r.diasLunVie === 0) ? 0 : 1;
+    }
+  }
+
+  function actualizarAsistenciaYTurnos(r, e, desde, hasta) {
+    const diasSet = new Set();
+    let tardanzas = 0;
+    RAW_ASISTENCIA.forEach(a => {
+      const iso = ddmmyyyyToIso(a.Fecha);
+      const matchEmp = (a.ID_Unico && r.id && a.ID_Unico === r.id) || (a.Empleado && a.Empleado === r.nombre);
+      if (!matchEmp) return;
+      if ((desde && iso < desde) || (hasta && iso > hasta)) return;
+      const accion = String(a.Accion || "").toUpperCase();
+      if (accion === "ENTRADA" || !accion) {
+        diasSet.add(a.Fecha);
+        if (String(a.Estado).includes("Tarde")) tardanzas++;
+      }
+    });
+    r.asistenciasReales = diasSet.size;
+    r.tardanzas = tardanzas;
+
+    const weekDates = getWeekDates(CURRENT_WEEK_MONDAY);
+    const manualMap = (r._manualWeek && r._manualWeek[CURRENT_WEEK_MONDAY]) || null;
+
+    r.weekDays = weekDates.map((wd, i) => {
+      if (manualMap && manualMap[i]) return { ...wd, t1: !!manualMap[i].t1, t2: !!manualMap[i].t2 };
+      const det = detectarTurnosEnFecha(r, wd.iso);
+      return { ...wd, t1: det.t1, t2: det.t2 };
+    });
+
+    recalcularDiasAsistencia(r);
+  }
+
+  function cambiarSemana(deltaDays) {
+    CURRENT_WEEK_MONDAY = addDaysIso(CURRENT_WEEK_MONDAY, deltaDays);
+    document.getElementById("semanaFechaRef").value = CURRENT_WEEK_MONDAY;
+    onSemanaChange();
+  }
+
+  function onSemanaChange() {
+    const val = document.getElementById("semanaFechaRef").value;
+    if (val) {
+      CURRENT_WEEK_MONDAY = getMondayIso(val);
+      document.getElementById("semanaFechaRef").value = CURRENT_WEEK_MONDAY;
+    }
+    if (parseInt(document.getElementById("perTipo").value, 10) === 7) {
+      document.getElementById("perDesde").value = CURRENT_WEEK_MONDAY;
+      document.getElementById("perHasta").value = addDaysIso(CURRENT_WEEK_MONDAY, 6);
+    }
+    renderSemanalDateHeaders();
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    NOMINA_ROWS.forEach(r => actualizarAsistenciaYTurnos(r, r._emp, desde, hasta));
+    recalcularNomina();
+  }
+
+  function onPeriodoRangoChange() {
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    NOMINA_ROWS.forEach(r => actualizarAsistenciaYTurnos(r, r._emp, desde, hasta));
+    recalcularNomina();
+  }
+
+  function onTipoPeriodoChange() {
+    const dias = parseInt(document.getElementById("perTipo").value, 10) || 7;
+    aplicarRangoSegunTipo(dias);
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    NOMINA_ROWS.forEach(r => {
+      delete r._manualDias;
+      delete r._manualDc;
+      actualizarAsistenciaYTurnos(r, r._emp, desde, hasta);
+    });
+    recalcularNomina();
+  }
+
+  function isConceptOn(r, code) {
+    if (r.activeConcepts && r.activeConcepts[code] !== undefined) return !!r.activeConcepts[code];
+    return !!GLOBAL_CONCEPT_CFG[code];
+  }
+
+  function getRowRate(r, key, globalKey) {
+    return (r[key] !== undefined && r[key] !== null) ? Number(r[key]) : Number(GLOBAL_CONCEPT_CFG[globalKey]);
+  }
+
+  function construirFilasNomina() {
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    const diasPer = parseInt(document.getElementById("perTipo").value, 10) || 7;
+
+    NOMINA_ROWS = RAW_EMPLEADOS.map(e => {
+      const nombre = `${e.Nombres || ""} ${e.Apellidos || ""}`.trim();
+      const rawBase = parseNum(e.Salario_Base_Bs);
+
+      const row = {
+        _emp: e, _manualWeek: {}, activeConcepts: null,
+        id: e.ID_Unico || "", nombre, cedula: e.Cedula || "", telefono: e.Telefono_Movil || "",
+        cargo: e.Cargo || "Trabajador", sucursal: e.Sucursal || "", fechaIngreso: e.Fecha_Ingreso || "",
+        rawBase, salarioMensual: SALARIO_LEGAL_MENSUAL_BS, dias: diasPer,
+        diasLunVie: 0, diasDescanso: 0,
+        asistenciasReales: 0, tardanzas: 0,
+        weekDays: [], turno01: false, turno02: false, t1Count: 0, t2Count: 0,
+        diasSemanaMarcados: 0, turnosSemanaTotal: 0,
+        horasExtras: GLOBAL_CONCEPT_CFG.heDefault || 0,
+        bonoNocturnoHoras: GLOBAL_CONCEPT_CFG.bnDefault || 0,
+        diasCesta: 1,
+        bonoAsistenciaBs: GLOBAL_CONCEPT_CFG.baDefault || 0,
+        islrPct: GLOBAL_CONCEPT_CFG.islrDefaultPct || 0
+      };
+
+      actualizarAsistenciaYTurnos(row, e, desde, hasta);
+      return row;
+    });
+
+    recalcularNomina();
+  }
+
+  function computeRowFinancials(r, overrideObj = null) {
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    const bcv = parseFloat(document.getElementById("bcvRate").value) || 60;
+    const baseMode = document.getElementById("baseMode").value;
+    const perTipo = parseInt(document.getElementById("perTipo").value, 10) || 7;
+    const numLunes = countMondaysInRange(desde, hasta);
+
+    let salMensual = r.salarioMensual;
+    if (overrideObj && overrideObj.salMensual !== undefined) {
+      salMensual = overrideObj.salMensual;
+    } else if (r._manualSal === undefined) {
+      if (baseMode === "mensual_bs") salMensual = r.rawBase;
+      else if (baseMode === "semanal_usd") salMensual = SALARIO_LEGAL_MENSUAL_BS; // Bs. 130,00 / 30 = Bs. 4,33 diarios
+      else if (baseMode === "mensual_usd") salMensual = r.rawBase * bcv;
+    }
+
+    const dias = overrideObj ? overrideObj.dias : r.dias;
+    const manualDias = overrideObj ? !!overrideObj.manualDias : !!r._manualDias;
+
+    let diasLab, diasDesc;
+    if (perTipo === 7 && !manualDias) {
+      // 1.- Asistencia de Lunes a Viernes | 2.- <= 3 días => 0 días de descanso; >= 4 días => 2 días de descanso
+      diasLab = Number(r.diasLunVie) || 0;
+      diasDesc = diasLab >= 4 ? 2 : 0;
+    } else if (perTipo === 7) {
+      diasLab = Math.min(5, Number(dias) || 0);
+      diasDesc = diasLab >= 4 ? Math.max(0, (Number(dias) || 0) - diasLab) : 0;
+    } else {
+      diasLab = Number(r.diasLunVie) || 0;
+      diasDesc = Math.max(0, (Number(dias) || 0) - diasLab);
+    }
+    const diasPagados = diasLab + diasDesc;
+
+    const he = overrideObj ? overrideObj.he : r.horasExtras;
+    const hePct = overrideObj ? overrideObj.hePct : getRowRate(r, "hePct", "hePct");
+    const bn = overrideObj ? overrideObj.bn : r.bonoNocturnoHoras;
+    const bnPct = overrideObj ? overrideObj.bnPct : getRowRate(r, "bnPct", "bnPct");
+    const dc = overrideObj ? overrideObj.dc : r.diasCesta;
+    const cestaUsd = overrideObj ? overrideObj.cestaUsd : ((r.cestaUsd !== undefined && r.cestaUsd !== null) ? Number(r.cestaUsd) : (parseFloat(document.getElementById("cestaUsd").value) || 0));
+    const ba = overrideObj ? overrideObj.ba : r.bonoAsistenciaBs;
+    const ivssPct = overrideObj ? overrideObj.ivssPct : getRowRate(r, "ivssPct", "ivssPct");
+    const rpePct = overrideObj ? overrideObj.rpePct : getRowRate(r, "rpePct", "rpePct");
+    const faovPct = overrideObj ? overrideObj.faovPct : getRowRate(r, "faovPct", "faovPct");
+    const islrPct = overrideObj ? overrideObj.islrPct : r.islrPct;
+
+    const active = overrideObj ? overrideObj.active : null;
+    const chk = c => (active ? !!active[c] : isConceptOn(r, c));
+
+    const salDiario = salMensual / 30;
+    const horaDiurna = salDiario / 8;
+
+    const mLab = chk("c001") ? salDiario * diasLab : 0;
+    const mDesc = chk("c001") ? salDiario * diasDesc : 0;
+    const m001 = mLab + mDesc;
+
+    const m002 = chk("c002") ? (Number(he) || 0) * horaDiurna * (1 + (Number(hePct) || 0) / 100) : 0;
+    const m003 = chk("c003") ? (Number(bn) || 0) * horaDiurna * ((Number(bnPct) || 0) / 100) : 0;
+
+    // 3.- Cesta Ticket Socialista (No sal.): cantidad = 1 ($40/mes = $10/sem)
+    const cestaMensualBs = (Number(cestaUsd) || 0) * bcv;
+    let m004 = 0;
+    if (chk("c004")) {
+      const cantCesta = Number(dc) || 0;
+      if (perTipo === 7) m004 = cantCesta * (cestaMensualBs / 4);
+      else if (perTipo === 15) m004 = cantCesta * (cestaMensualBs / 2);
+      else m004 = cantCesta * cestaMensualBs;
+    }
+
+    // Bono no salarial (complemento): diferencia restante para llegar al paquete semanal proporcional a días pagados
+    let m005 = 0;
+    if (chk("c005")) {
+      const manualBa = overrideObj ? !!overrideObj.manualBa : !!r._manualBa;
+      if (baseMode === "semanal_usd" && !manualBa) {
+        const paqueteSemanalBs = ((Number(r.rawBase) || 0) / 7) * diasPagados * bcv;
+        m005 = Math.max(0, paqueteSemanalBs - m001 - m004);
+      } else {
+        m005 = Number(ba) || 0;
+      }
+    }
+
+    const totalSalarial = m001 + m002 + m003;
+    const salarioSemanal = (salMensual * 12) / 52;
+
+    const m101 = chk("c101") ? salarioSemanal * numLunes * ((Number(ivssPct) || 0) / 100) : 0;
+    const m102 = chk("c102") ? salarioSemanal * numLunes * ((Number(rpePct) || 0) / 100) : 0;
+    const m103 = chk("c103") ? totalSalarial * ((Number(faovPct) || 0) / 100) : 0;
+    const m104 = chk("c104") ? totalSalarial * ((Number(islrPct) || 0) / 100) : 0;
+
+    const totalAsig = m001 + m002 + m003 + m004 + m005;
+    const totalDed = m101 + m102 + m103 + m104;
+    const neto = Math.max(0, totalAsig - totalDed);
+
+    return {
+      salMensual, salDiario, numLunes,
+      diasLab, diasDesc, diasPagados, mLab, mDesc,
+      m001, m002, m003, m004, m005, m101, m102, m103, m104,
+      totalAsig, totalDed, neto
+    };
+  }
+
+  function recalcularNomina() {
+    const desde = document.getElementById("perDesde").value;
+    const hasta = document.getElementById("perHasta").value;
+    const numLunes = countMondaysInRange(desde, hasta);
+    document.getElementById("lunesBadge").innerText = `Lunes en período: ${numLunes}`;
+
+    NOMINA_ROWS.forEach(r => {
+      const f = computeRowFinancials(r);
+      r.salarioMensual = f.salMensual;
+      r.salarioDiario = f.salDiario;
+      r.numLunes = f.numLunes;
+      r.diasLab = f.diasLab;
+      r.diasDesc = f.diasDesc;
+      r.mLab = f.mLab;
+      r.mDesc = f.mDesc;
+      r.m001 = f.m001; r.m002 = f.m002; r.m003 = f.m003; r.m004 = f.m004; r.m005 = f.m005;
+      r.m101 = f.m101; r.m102 = f.m102; r.m103 = f.m103; r.m104 = f.m104;
+      r.totalAsig = f.totalAsig; r.totalDed = f.totalDed; r.neto = f.neto;
+    });
+
+    renderAllViews();
+  }
+
+  function getFilteredRows() {
+    const suc = document.getElementById("filtSucursal").value;
+    const q = document.getElementById("filtSearch").value.trim().toLowerCase();
+    return NOMINA_ROWS.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+      if (suc && r.sucursal !== suc) return false;
+      if (q && !`${r.nombre} ${r.cedula} ${r.cargo} ${r.id}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function getTurnoTexto(r) {
+    const list = [];
+    if (r.turno01) list.push(`Turno 01 (${r.t1Count}d)`);
+    if (r.turno02) list.push(`Turno 02 (${r.t2Count}d)`);
+    return list.length ? list.join(" + ") : "Sin turnos marcados";
+  }
+
+  function renderSemanalDateHeaders() {
+    const dates = getWeekDates(CURRENT_WEEK_MONDAY);
+    document.getElementById("semanalDatesRow").innerHTML =
+      `<th colspan="2" style="text-align:left; font-size:12px;">Detalle Semanal</th>` +
+      dates.map(d => `<th colspan="2">${d.ddmmyyyy}</th>`).join("") +
+      `<th colspan="3"></th>`;
+  }
+
+  function renderAllViews() {
+    renderDetalleSemanal();
+    updateKPIs();
+  }
+
+  function renderDetalleSemanal() {
+    renderSemanalDateHeaders();
+    const list = getFilteredRows();
+
+    document.getElementById("tbodySemanal").innerHTML = list.map(({ r, idx }, rowPos) => {
+      const isBlue = rowPos % 2 === 1;
+      const rowCls = isBlue ? "semanal-row-odd" : "semanal-row-even";
+      const chkCls = isBlue ? "t-blue" : "t-gray";
+
+      const daysCells = r.weekDays.map((wd, dayIdx) => `
+        <td style="text-align:center; width:28px;">
+          <input type="checkbox" title="${wd.name} ${wd.ddmmyyyy} - Turno 01"
+            class="chk-turno ${chkCls}" ${wd.t1 ? "checked" : ""}
+            onchange="toggleDiaTurno(${idx}, ${dayIdx}, 't1', this.checked)" />
+        </td>
+        <td style="text-align:center; width:28px;">
+          <input type="checkbox" title="${wd.name} ${wd.ddmmyyyy} - Turno 02"
+            class="chk-turno ${chkCls}" ${wd.t2 ? "checked" : ""}
+            onchange="toggleDiaTurno(${idx}, ${dayIdx}, 't2', this.checked)" />
+        </td>
+      `).join("");
+
+      return `
+        <tr class="${rowCls}">
+          <td class="font-semibold text-slate-900">
+            <div>${r.nombre}</div>
+            <div class="text-[10px] text-slate-500">${r.cargo}${r.sucursal ? " · " + r.sucursal : ""}</div>
+          </td>
+          <td class="text-right font-mono font-extrabold text-slate-900">${fmtVE(r.rawBase)}</td>
+          ${daysCells}
+          <td class="text-center font-mono text-[11px] font-bold text-hm-dark">${r.diasLab}d + ${r.diasDesc}d</td>
+          <td class="text-right font-mono font-extrabold text-hm-dark">Bs. ${fmtVE(r.neto)}</td>
+          <td class="text-center whitespace-nowrap">
+            <button onclick="openEmpConceptosModal(${idx})" title="Activar / Editar Asignaciones y Deducciones"
+              class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-bold cursor-pointer mr-1">
+              <i class="fa-solid fa-sliders text-[#E5C558] mr-1"></i>Asig./Ded.
+            </button>
+            <button onclick="abrirReciboModal(${idx})"
+              class="px-2.5 py-1 rounded bg-hm-dark hover:bg-hm-med text-white text-[11px] font-bold cursor-pointer">
+              <i class="fa-solid fa-file-invoice-dollar mr-1 text-[#E5C558]"></i>Generar Recibo
+            </button>
+          </td>
+        </tr>`;
+    }).join("");
+  }
+
+  function updateKPIs() {
+    const list = getFilteredRows();
+    let sumAsig = 0, sumDed = 0, sumNeto = 0;
+    list.forEach(({ r }) => { sumAsig += r.totalAsig; sumDed += r.totalDed; sumNeto += r.neto; });
+    document.getElementById("kpiTrab").innerText = list.length;
+    document.getElementById("kpiAsig").innerText = "Bs. " + fmtVE(sumAsig);
+    document.getElementById("kpiDed").innerText = "Bs. " + fmtVE(sumDed);
+    document.getElementById("kpiNeto").innerText = "Bs. " + fmtVE(sumNeto);
+  }
+
+  function toggleDiaTurno(idx, dayIdx, campo, checked) {
+    const r = NOMINA_ROWS[idx];
+    if (!r) return;
+    if (!r._manualWeek[CURRENT_WEEK_MONDAY]) {
+      r._manualWeek[CURRENT_WEEK_MONDAY] = r.weekDays.map(wd => ({ t1: wd.t1, t2: wd.t2 }));
+    }
+    r._manualWeek[CURRENT_WEEK_MONDAY][dayIdx][campo] = !!checked;
+    r.weekDays[dayIdx][campo] = !!checked;
+
+    recalcularDiasAsistencia(r);
+    recalcularNomina();
+  }
+
+  // ---------------------------------------------------------------------------
+  // MODAL GLOBAL: MISMOS DATOS A MODIFICAR QUE EL MODAL INDIVIDUAL
+  // ---------------------------------------------------------------------------
+  function openGlobalConceptosModal() {
+    const diasPer = parseInt(document.getElementById("perTipo").value, 10) || 7;
+    document.getElementById("g_applySal").checked = false;
+    document.getElementById("g_salMensual").value = "";
+    document.getElementById("g_dias").value = diasPer;
+    document.getElementById("g_usarDiasMarcados").checked = true;
+
+    ["c001","c002","c003","c004","c005","c101","c102","c103","c104"].forEach(c => {
+      document.getElementById("g_" + c).checked = !!GLOBAL_CONCEPT_CFG[c];
+    });
+    document.getElementById("g_he").value = GLOBAL_CONCEPT_CFG.heDefault || 0;
+    document.getElementById("g_hePct").value = GLOBAL_CONCEPT_CFG.hePct;
+    document.getElementById("g_bn").value = GLOBAL_CONCEPT_CFG.bnDefault || 0;
+    document.getElementById("g_bnPct").value = GLOBAL_CONCEPT_CFG.bnPct;
+    document.getElementById("g_dc").value = 1;
+    document.getElementById("g_cestaUsd").value = parseFloat(document.getElementById("cestaUsd").value) || 0;
+    document.getElementById("g_ba").value = GLOBAL_CONCEPT_CFG.baDefault || "";
+
+    document.getElementById("g_ivssPct").value = GLOBAL_CONCEPT_CFG.ivssPct;
+    document.getElementById("g_rpePct").value = GLOBAL_CONCEPT_CFG.rpePct;
+    document.getElementById("g_faovPct").value = GLOBAL_CONCEPT_CFG.faovPct;
+    document.getElementById("g_islrPct").value = GLOBAL_CONCEPT_CFG.islrDefaultPct;
+    document.getElementById("g_resetOverrides").checked = true;
+
+    document.getElementById("globalConceptosModal").classList.remove("hidden");
+  }
+
+  function closeGlobalConceptosModal() { document.getElementById("globalConceptosModal").classList.add("hidden"); }
+
+  function saveGlobalConceptos() {
+    ["c001","c002","c003","c004","c005","c101","c102","c103","c104"].forEach(c => {
+      GLOBAL_CONCEPT_CFG[c] = document.getElementById("g_" + c).checked;
+    });
+
+    const applySal = document.getElementById("g_applySal").checked;
+    const salVal = parseFloat(document.getElementById("g_salMensual").value) || 0;
+    const diasVal = parseFloat(document.getElementById("g_dias").value) || 0;
+    const usarAsistLunVie = document.getElementById("g_usarDiasMarcados").checked;
+
+    GLOBAL_CONCEPT_CFG.heDefault = parseFloat(document.getElementById("g_he").value) || 0;
+    GLOBAL_CONCEPT_CFG.hePct = parseFloat(document.getElementById("g_hePct").value) || 0;
+    GLOBAL_CONCEPT_CFG.bnDefault = parseFloat(document.getElementById("g_bn").value) || 0;
+    GLOBAL_CONCEPT_CFG.bnPct = parseFloat(document.getElementById("g_bnPct").value) || 0;
+    const dcVal = parseFloat(document.getElementById("g_dc").value);
+    const cestaUsdVal = parseFloat(document.getElementById("g_cestaUsd").value) || 0;
+    document.getElementById("cestaUsd").value = cestaUsdVal;
+
+    const gBaRaw = document.getElementById("g_ba").value.trim();
+    const hasGlobalBa = gBaRaw !== "" && parseFloat(gBaRaw) > 0;
+    GLOBAL_CONCEPT_CFG.baDefault = parseFloat(gBaRaw) || 0;
+    GLOBAL_CONCEPT_CFG.ivssPct = parseFloat(document.getElementById("g_ivssPct").value) || 0;
+    GLOBAL_CONCEPT_CFG.rpePct = parseFloat(document.getElementById("g_rpePct").value) || 0;
+    GLOBAL_CONCEPT_CFG.faovPct = parseFloat(document.getElementById("g_faovPct").value) || 0;
+    GLOBAL_CONCEPT_CFG.islrDefaultPct = parseFloat(document.getElementById("g_islrPct").value) || 0;
+
+    const resetOverrides = document.getElementById("g_resetOverrides").checked;
+
+    NOMINA_ROWS.forEach(r => {
+      if (applySal) { r.salarioMensual = salVal; r._manualSal = true; }
+      if (usarAsistLunVie) {
+        delete r._manualDias;
+        delete r._manualDc;
+        recalcularDiasAsistencia(r);
+      } else {
+        r.dias = diasVal;
+        r._manualDias = true;
+        r.diasCesta = isNaN(dcVal) ? 1 : dcVal;
+        r._manualDc = true;
+      }
+      r.horasExtras = GLOBAL_CONCEPT_CFG.heDefault;
+      r.bonoNocturnoHoras = GLOBAL_CONCEPT_CFG.bnDefault;
+      r.bonoAsistenciaBs = GLOBAL_CONCEPT_CFG.baDefault;
+      r._manualBa = hasGlobalBa;
+      r.islrPct = GLOBAL_CONCEPT_CFG.islrDefaultPct;
+
+      if (resetOverrides) {
+        r.activeConcepts = null;
+        delete r.hePct; delete r.bnPct; delete r.cestaUsd;
+        delete r.ivssPct; delete r.rpePct; delete r.faovPct;
+        if (!applySal) delete r._manualSal;
+      }
+    });
+
+    localStorage.setItem(KEY_CONCEPTOS, JSON.stringify(GLOBAL_CONCEPT_CFG));
+    closeGlobalConceptosModal();
+    recalcularNomina();
+    showToast("Cambios globales aplicados a la nómina.", "success");
+  }
+
+  // ---------------------------------------------------------------------------
+  // MODAL INDIVIDUAL POR TRABAJADOR: ASIGNACIONES Y DEDUCCIONES
+  // ---------------------------------------------------------------------------
+  function openEmpConceptosModal(idx) {
+    CURRENT_EDIT_IDX = idx;
+    const r = NOMINA_ROWS[idx];
+    if (!r) return;
+
+    BA_MANUALLY_EDITED = !!r._manualBa;
+    DIAS_MANUALLY_EDITED = !!r._manualDias;
+    DC_MANUALLY_EDITED = !!r._manualDc;
+
+    document.getElementById("ec_titulo").innerText = `Asignaciones y Deducciones — ${r.nombre}`;
+    document.getElementById("ec_subtitulo").innerText = `${r.cedula || "S/CI"} · ${r.cargo} · Base: ${fmtVE(r.rawBase)}`;
+    document.getElementById("ec_diasSem").innerText = `${r.diasLunVie}d + ${r.diasDescanso}d`;
+    document.getElementById("ec_salMensual").value = r.salarioMensual.toFixed(2);
+    document.getElementById("ec_dias").value = r.dias;
+    document.getElementById("ec_he").value = r.horasExtras;
+    document.getElementById("ec_hePct").value = getRowRate(r, "hePct", "hePct");
+    document.getElementById("ec_bn").value = r.bonoNocturnoHoras;
+    document.getElementById("ec_bnPct").value = getRowRate(r, "bnPct", "bnPct");
+    document.getElementById("ec_dc").value = r.diasCesta;
+    document.getElementById("ec_cestaUsd").value = (r.cestaUsd !== undefined && r.cestaUsd !== null) ? r.cestaUsd : (parseFloat(document.getElementById("cestaUsd").value) || 0);
+    document.getElementById("ec_ba").value = (r._manualBa ? r.bonoAsistenciaBs : r.m005).toFixed(2);
+
+    document.getElementById("ec_ivssPct").value = getRowRate(r, "ivssPct", "ivssPct");
+    document.getElementById("ec_rpePct").value = getRowRate(r, "rpePct", "rpePct");
+    document.getElementById("ec_faovPct").value = getRowRate(r, "faovPct", "faovPct");
+    document.getElementById("ec_islr").value = r.islrPct;
+
+    ["c001","c002","c003","c004","c005","c101","c102","c103","c104"].forEach(c => {
+      document.getElementById("ec_" + c).checked = isConceptOn(r, c);
+    });
+
+    previewEmpConceptos();
+    document.getElementById("empConceptosModal").classList.remove("hidden");
+  }
+
+  function closeEmpConceptosModal() { document.getElementById("empConceptosModal").classList.add("hidden"); }
+
+  function usarDiasSemanaEnModal() {
+    const r = NOMINA_ROWS[CURRENT_EDIT_IDX];
+    if (!r) return;
+    DIAS_MANUALLY_EDITED = false;
+    DC_MANUALLY_EDITED = false;
+    document.getElementById("ec_dias").value = r.diasLunVie + r.diasDescanso;
+    document.getElementById("ec_dc").value = r.diasLunVie > 0 ? 1 : 0;
+    previewEmpConceptos();
+  }
+
+  function readEmpConceptosModalValues() {
+    const active = {};
+    ["c001","c002","c003","c004","c005","c101","c102","c103","c104"].forEach(c => {
+      active[c] = document.getElementById("ec_" + c).checked;
+    });
+    return {
+      salMensual: parseFloat(document.getElementById("ec_salMensual").value) || 0,
+      dias: parseFloat(document.getElementById("ec_dias").value) || 0,
+      manualDias: DIAS_MANUALLY_EDITED,
+      he: parseFloat(document.getElementById("ec_he").value) || 0,
+      hePct: parseFloat(document.getElementById("ec_hePct").value) || 0,
+      bn: parseFloat(document.getElementById("ec_bn").value) || 0,
+      bnPct: parseFloat(document.getElementById("ec_bnPct").value) || 0,
+      dc: parseFloat(document.getElementById("ec_dc").value) || 0,
+      cestaUsd: parseFloat(document.getElementById("ec_cestaUsd").value) || 0,
+      ba: parseFloat(document.getElementById("ec_ba").value) || 0,
+      manualBa: BA_MANUALLY_EDITED,
+      ivssPct: parseFloat(document.getElementById("ec_ivssPct").value) || 0,
+      rpePct: parseFloat(document.getElementById("ec_rpePct").value) || 0,
+      faovPct: parseFloat(document.getElementById("ec_faovPct").value) || 0,
+      islrPct: parseFloat(document.getElementById("ec_islr").value) || 0,
+      active
+    };
+  }
+
+  function previewEmpConceptos() {
+    const r = NOMINA_ROWS[CURRENT_EDIT_IDX];
+    if (!r) return;
+    const vals = readEmpConceptosModalValues();
+    const f = computeRowFinancials(r, vals);
+
+    if (!BA_MANUALLY_EDITED && document.getElementById("baseMode").value === "semanal_usd") {
+      document.getElementById("ec_ba").value = f.m005.toFixed(2);
+    }
+
+    document.getElementById("ec_p001").innerText = "Bs. " + fmtVE(f.m001);
+    document.getElementById("ec_p002").innerText = fmtVE(f.m002);
+    document.getElementById("ec_p003").innerText = fmtVE(f.m003);
+    document.getElementById("ec_p004").innerText = fmtVE(f.m004);
+    document.getElementById("ec_p101").innerText = "Bs. " + fmtVE(f.m101);
+    document.getElementById("ec_p102").innerText = "Bs. " + fmtVE(f.m102);
+    document.getElementById("ec_p103").innerText = "Bs. " + fmtVE(f.m103);
+    document.getElementById("ec_p104").innerText = "Bs. " + fmtVE(f.m104);
+    document.getElementById("ec_totAsig").innerText = "Bs. " + fmtVE(f.totalAsig);
+    document.getElementById("ec_totDed").innerText = "Bs. " + fmtVE(f.totalDed);
+    document.getElementById("ec_neto").innerText = "Bs. " + fmtVE(f.neto);
+  }
+
+  function saveEmpConceptos(openReceiptAfter) {
+    const idx = CURRENT_EDIT_IDX;
+    const r = NOMINA_ROWS[idx];
+    if (!r) return;
+    const vals = readEmpConceptosModalValues();
+
+    if (Math.abs(vals.salMensual - r.salarioMensual) > 0.01) {
+      r.salarioMensual = vals.salMensual;
+      r._manualSal = true;
+    }
+    r.dias = vals.dias;
+    r._manualDias = DIAS_MANUALLY_EDITED;
+    r.horasExtras = vals.he;
+    r.hePct = vals.hePct;
+    r.bonoNocturnoHoras = vals.bn;
+    r.bnPct = vals.bnPct;
+    r.diasCesta = vals.dc;
+    r._manualDc = DC_MANUALLY_EDITED;
+    r.cestaUsd = vals.cestaUsd;
+    r.bonoAsistenciaBs = vals.ba;
+    r._manualBa = BA_MANUALLY_EDITED;
+    r.ivssPct = vals.ivssPct;
+    r.rpePct = vals.rpePct;
+    r.faovPct = vals.faovPct;
+    r.islrPct = vals.islrPct;
+    r.activeConcepts = vals.active;
+
+    closeEmpConceptosModal();
+    recalcularNomina();
+    if (openReceiptAfter) abrirReciboModal(idx);
+    else showToast(`Conceptos actualizados para ${r.nombre}.`, "success");
+  }
+
+  function editarDesdeReciboModal() {
+    if (CURRENT_RECIBO_IDX < 0) return;
+    const idx = CURRENT_RECIBO_IDX;
+    cerrarReciboModal();
+    openEmpConceptosModal(idx);
+  }
+
+  // ---------------------------------------------------------------------------
+  // RECIBO DE PAGO (FORMATO SEGÚN NORMATIVA)
+  // ---------------------------------------------------------------------------
+  function buildReciboHTML(r) {
+    const empNombre = EMPRESA_DATA.Razon_Social || "HyperMarket SLWA, C.A.";
+    const empRif = EMPRESA_DATA.RIF || "J-00000000-0";
+    const empDir = EMPRESA_DATA.Direccion_Fiscal || "Venezuela";
+    const empTel = EMPRESA_DATA.Telefono ? ` &bull; Tel: ${EMPRESA_DATA.Telefono}` : "";
+    const empMail = EMPRESA_DATA.Correo ? ` &bull; ${EMPRESA_DATA.Correo}` : "";
+    const regLab = [
+      EMPRESA_DATA.Nro_IVSS ? `IVSS: ${EMPRESA_DATA.Nro_IVSS}` : "",
+      EMPRESA_DATA.Nro_FAOV ? `FAOV: ${EMPRESA_DATA.Nro_FAOV}` : "",
+      EMPRESA_DATA.Nro_RNET_NIL ? `NIL/RNET: ${EMPRESA_DATA.Nro_RNET_NIL}` : ""
+    ].filter(Boolean).join(" &nbsp;|&nbsp; ");
+
+    const delStr = isoToDdmmyyyy(document.getElementById("perDesde").value);
+    const alStr = isoToDdmmyyyy(document.getElementById("perHasta").value);
+    const fPagoStr = isoToDdmmyyyy(document.getElementById("fechaPago").value);
+    const lugarFecha = EMPRESA_DATA.Ciudad_Estado ? `${EMPRESA_DATA.Ciudad_Estado}, ${fPagoStr}` : fPagoStr;
+    const bcv = parseFloat(document.getElementById("bcvRate").value) || 0;
+    const notaLegal = EMPRESA_DATA.Nota_Recibo || EMPRESA_DEFAULTS.Nota_Recibo;
+    const firmaEmp = EMPRESA_DATA.Representante_Nombre
+      ? `${EMPRESA_DATA.Representante_Nombre}${EMPRESA_DATA.Representante_CI ? " (" + EMPRESA_DATA.Representante_CI + ")" : ""}<br>${EMPRESA_DATA.Representante_Cargo || empNombre}`
+      : `Sello y Firma<br>${empNombre}`;
+
+    const logoHtml = EMPRESA_DATA.Logo_URL
+      ? `<div style="text-align:center;margin-bottom:6px;"><img src="${EMPRESA_DATA.Logo_URL}" alt="Logo" style="max-height:46px;margin:0 auto;object-fit:contain;" /></div>`
+      : "";
+
+    const hePct = getRowRate(r, "hePct", "hePct");
+    const bnPct = getRowRate(r, "bnPct", "bnPct");
+    const ivssPct = getRowRate(r, "ivssPct", "ivssPct");
+    const rpePct = getRowRate(r, "rpePct", "rpePct");
+    const faovPct = getRowRate(r, "faovPct", "faovPct");
+
+    let rowsHtml = "";
+    if (isConceptOn(r, "c001")) {
+      rowsHtml += `<tr><td>001</td><td>Salario días laborados</td><td class="cnt">${r.diasLab} días</td><td class="num">${fmtVE(r.mLab)}</td><td class="num"></td></tr>`;
+      rowsHtml += `<tr><td>002</td><td>Descanso semanal obligatorio</td><td class="cnt">${r.diasDesc} días</td><td class="num">${fmtVE(r.mDesc)}</td><td class="num"></td></tr>`;
+    }
+    if (isConceptOn(r, "c004")) rowsHtml += `<tr><td>003</td><td>Cesta Ticket Socialista (No sal.)</td><td class="cnt">${r.diasCesta}</td><td class="num">${fmtVE(r.m004)}</td><td class="num"></td></tr>`;
+    if (isConceptOn(r, "c005")) rowsHtml += `<tr><td>004</td><td>Bono de Asistencia (No salarial)</td><td class="cnt">${r.m005 > 0 ? 1 : 0}</td><td class="num">${fmtVE(r.m005)}</td><td class="num"></td></tr>`;
+    if (isConceptOn(r, "c002") && r.m002 > 0) rowsHtml += `<tr><td>005</td><td>Horas Extras Diurnas (${hePct}%)</td><td class="cnt">${r.horasExtras} h</td><td class="num">${fmtVE(r.m002)}</td><td class="num"></td></tr>`;
+    if (isConceptOn(r, "c003") && r.m003 > 0) rowsHtml += `<tr><td>006</td><td>Bono Nocturno (${bnPct}%)</td><td class="cnt">${r.bonoNocturnoHoras} h</td><td class="num">${fmtVE(r.m003)}</td><td class="num"></td></tr>`;
+    if (isConceptOn(r, "c101")) rowsHtml += `<tr><td>101</td><td>Retención IVSS (${ivssPct}%)</td><td class="cnt">${r.numLunes} lun</td><td class="num"></td><td class="num">${fmtVE(r.m101)}</td></tr>`;
+    if (isConceptOn(r, "c102")) rowsHtml += `<tr><td>102</td><td>Retención RPE / Paro Forzoso (${rpePct}%)</td><td class="cnt">${r.numLunes} lun</td><td class="num"></td><td class="num">${fmtVE(r.m102)}</td></tr>`;
+    if (isConceptOn(r, "c103")) rowsHtml += `<tr><td>103</td><td>Retención FAOV (${faovPct}%)</td><td class="cnt">1</td><td class="num"></td><td class="num">${fmtVE(r.m103)}</td></tr>`;
+    if (isConceptOn(r, "c104") && r.m104 > 0) rowsHtml += `<tr><td>104</td><td>Retención ISLR (Según AR-I)</td><td class="cnt">${r.islrPct} %</td><td class="num"></td><td class="num">${fmtVE(r.m104)}</td></tr>`;
+
+    return `
+      <div class="recibo-paper">
+        ${logoHtml}
+        <div class="r-title">RECIBO DE PAGO DE NÓMINA</div>
+
+        <div class="recibo-grid">
+          <div><strong>EMPRESA:</strong> ${empNombre}</div>
+          <div><strong>RIF:</strong> ${empRif}</div>
+          <div style="grid-column: span 2;"><strong>DIRECCIÓN:</strong> ${empDir}${empTel}${empMail}</div>
+          ${regLab ? `<div style="grid-column: span 2; font-size:10.5px;"><strong>REGISTROS:</strong> ${regLab}</div>` : ""}
+        </div>
+
+        <div class="recibo-grid" style="border-top:1px dashed #9ca3af; padding-top:8px;">
+          <div><strong>TRABAJADOR:</strong> ${r.nombre}</div>
+          <div><strong>C.I.:</strong> ${r.cedula || "______________"}</div>
+          <div><strong>CARGO:</strong> ${r.cargo}</div>
+          <div><strong>FECHA DE INGRESO:</strong> ${r.fechaIngreso || "__/__/____"}</div>
+          <div><strong>SALARIO MENSUAL:</strong> Bs. ${fmtVE(r.salarioMensual)}</div>
+          <div><strong>SALARIO DIARIO:</strong> Bs. ${fmtVE(r.salarioDiario)}</div>
+          <div><strong>PERÍODO DE PAGO:</strong> Del ${delStr} al ${alStr}</div>
+          <div><strong>TASA BCV REFERENCIAL:</strong> Bs. ${fmtVE(bcv)} / USD</div>
+        </div>
+
+        <table class="recibo-table">
+          <thead>
+            <tr>
+              <th>CÓD.</th>
+              <th>CONCEPTO</th>
+              <th class="cnt">CANT.</th>
+              <th class="num">ASIGNACIONES</th>
+              <th class="num">DEDUCCIONES</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr class="recibo-totals">
+              <td colspan="3" style="text-align:right;padding:5px 6px;">TOTALES:</td>
+              <td class="num">${fmtVE(r.totalAsig)}</td>
+              <td class="num">${fmtVE(r.totalDed)}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="recibo-neto">
+          NETO A PAGAR: &nbsp;&nbsp; Bs. ${fmtVE(r.neto)} &nbsp;&nbsp; <span style="font-size:11px;font-weight:normal;">(Ref: $${fmtVE(bcv > 0 ? r.neto / bcv : 0)})</span>
+        </div>
+
+        <p style="font-size:10.5px;margin-top:10px;">${notaLegal}</p>
+        <p style="font-size:11px;margin-top:6px;"><strong>Lugar y fecha de pago:</strong> ${lugarFecha}</p>
+
+        <div class="recibo-signs">
+          <div class="recibo-sign-box">
+            <div class="recibo-sign-line">Firma del Trabajador<br>C.I.: ${r.cedula || "______________"}</div>
+            <div class="huella-box">[Huella<br>Dactilar]</div>
+          </div>
+          <div class="recibo-sign-box">
+            <div class="recibo-sign-line">${firmaEmp}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function abrirReciboModal(idx) {
+    CURRENT_RECIBO_IDX = idx;
+    const r = NOMINA_ROWS[idx];
+    if (!r) return;
+    document.getElementById("modalReciboBody").innerHTML = buildReciboHTML(r);
+    document.getElementById("reciboModal").classList.remove("hidden");
+  }
+
+  function cerrarReciboModal() { document.getElementById("reciboModal").classList.add("hidden"); }
+
+  function imprimirReciboActual() {
+    if (CURRENT_RECIBO_IDX < 0) return;
+    document.getElementById("printAllContainer").innerHTML = buildReciboHTML(NOMINA_ROWS[CURRENT_RECIBO_IDX]);
+    window.print();
+  }
+
+  function imprimirTodosRecibos() {
+    const list = getFilteredRows();
+    if (!list.length) return showToast("No hay trabajadores para imprimir.", "error");
+    document.getElementById("printAllContainer").innerHTML = list.map(({ r }) => buildReciboHTML(r)).join("");
+    window.print();
+  }
+
+  function enviarReciboWhatsApp() {
+    if (CURRENT_RECIBO_IDX < 0) return;
+    const r = NOMINA_ROWS[CURRENT_RECIBO_IDX];
+    const delStr = isoToDdmmyyyy(document.getElementById("perDesde").value);
+    const alStr = isoToDdmmyyyy(document.getElementById("perHasta").value);
+    const empNombre = EMPRESA_DATA.Razon_Social || "HyperMarket SLWA, C.A.";
+
+    let txt = `*RECIBO DE PAGO DE NÓMINA - ${empNombre}*%0A`;
+    txt += `*RIF:* ${EMPRESA_DATA.RIF}%0A`;
+    txt += `*Trabajador:* ${r.nombre} (${r.cedula})%0A`;
+    txt += `*Cargo:* ${r.cargo}%0A`;
+    txt += `*Período:* Del ${delStr} al ${alStr}%0A`;
+    txt += `--------------------------------%0A`;
+    if (isConceptOn(r, "c001")) {
+      txt += `• 001 Salario días laborados (${r.diasLab} días): Bs. ${fmtVE(r.mLab)}%0A`;
+      txt += `• 002 Descanso semanal obligatorio (${r.diasDesc} días): Bs. ${fmtVE(r.mDesc)}%0A`;
+    }
+    if (isConceptOn(r, "c004")) txt += `• 003 Cesta Ticket Socialista (${r.diasCesta}): Bs. ${fmtVE(r.m004)}%0A`;
+    if (isConceptOn(r, "c005")) txt += `• 004 Bono de Asistencia (${r.m005 > 0 ? 1 : 0}): Bs. ${fmtVE(r.m005)}%0A`;
+    if (isConceptOn(r, "c002") && r.m002 > 0) txt += `• 005 Horas Extras (${r.horasExtras}h): Bs. ${fmtVE(r.m002)}%0A`;
+    if (isConceptOn(r, "c003") && r.m003 > 0) txt += `• 006 Bono Nocturno (${r.bonoNocturnoHoras}h): Bs. ${fmtVE(r.m003)}%0A`;
+    txt += `*Total Asignaciones:* Bs. ${fmtVE(r.totalAsig)}%0A`;
+    txt += `--------------------------------%0A`;
+    if (isConceptOn(r, "c101")) txt += `• 101 Retención IVSS: -Bs. ${fmtVE(r.m101)}%0A`;
+    if (isConceptOn(r, "c102")) txt += `• 102 Retención RPE: -Bs. ${fmtVE(r.m102)}%0A`;
+    if (isConceptOn(r, "c103")) txt += `• 103 Retención FAOV: -Bs. ${fmtVE(r.m103)}%0A`;
+    if (isConceptOn(r, "c104") && r.m104 > 0) txt += `• 104 Retención ISLR (${r.islrPct}%): -Bs. ${fmtVE(r.m104)}%0A`;
+    txt += `*Total Deducciones:* -Bs. ${fmtVE(r.totalDed)}%0A`;
+    txt += `================================%0A`;
+    txt += `*NETO A PAGAR:* *Bs. ${fmtVE(r.neto)}*`;
+
+    let tel = String(r.telefono || "").replace(/\D/g, "");
+    if (tel.startsWith("0") && tel.length === 11) tel = "58" + tel.slice(1);
+    const url = tel.length >= 11 ? `https://api.whatsapp.com/send?phone=${tel}&text=${txt}` : `https://api.whatsapp.com/send?text=${txt}`;
+    window.open(url, "_blank");
+  }
+
+  async function guardarNominaSheets() {
+    const list = getFilteredRows();
+    if (!list.length) return showToast("No hay datos para guardar.", "error");
+    const periodo = `${isoToDdmmyyyy(document.getElementById("perDesde").value)} al ${isoToDdmmyyyy(document.getElementById("perHasta").value)}`;
+    const diasBase = parseInt(document.getElementById("perTipo").value, 10) || 7;
+
+    const filas = list.map(({ r }) => ({
+      ID_Unico: r.id, Empleado: r.nombre, Cedula: r.cedula, Cargo: r.cargo, Sucursal: r.sucursal,
+      Turno: getTurnoTexto(r),
+      Salario_Base_Bs: fmtVE(r.salarioMensual), Dias_Periodo: diasBase, Dias_Trabajados: r.diasLab,
+      Dias_Permiso: 0, Tardanzas: r.tardanzas,
+      Asignaciones_Bs: fmtVE(r.totalAsig), Deducciones_Bs: fmtVE(r.totalDed), Neto_Pagar_Bs: fmtVE(r.neto)
+    }));
+
+    await fetch(SCRIPT_URL, {
+      method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ module: "admin", adminPin: ADMIN_PIN, action: "saveNomina", periodo, filas })
+    });
+    showToast("Nómina guardada en la hoja 'Nomina' de HyperMarket_SLWA.", "success");
+  }
+
+  function exportarExcel() {
+    const list = getFilteredRows();
+    if (!list.length) return;
+    const wb = XLSX.utils.book_new();
+
+    const empRows = [["Campo", "Valor"], ...Object.keys(EMPRESA_DATA).map(k => [k, EMPRESA_DATA[k]])];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(empRows), "Empresa");
+
+    const dates = getWeekDates(CURRENT_WEEK_MONDAY);
+    const semHeaders = ["Nombres y Apellidos", "Base"];
+    dates.forEach(d => semHeaders.push(`${d.name} ${d.ddmmyyyy} T1`, `${d.name} ${d.ddmmyyyy} T2`));
+    semHeaders.push("Dias_LunVie", "Dias_Descanso", "Neto_Pagar_Bs");
+    const semRows = list.map(({ r }) => {
+      const cols = [r.nombre, r.rawBase.toFixed(2)];
+      r.weekDays.forEach(wd => cols.push(wd.t1 ? "X" : "", wd.t2 ? "X" : ""));
+      cols.push(r.diasLab, r.diasDesc, r.neto.toFixed(2));
+      return cols;
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([semHeaders, ...semRows]), "Detalle_Semanal");
+
+    const headers = ["ID", "Trabajador", "Cedula", "Cargo", "Turnos_Semana", "Sal_Mensual", "001_Dias_Lab", "002_Descanso", "003_Cestaticket", "004_Bono_Asist", "005_H_Extras", "006_Bono_Noc", "Total_Asig", "101_IVSS", "102_RPE", "103_FAOV", "104_ISLR", "Total_Ded", "Neto_Pagar_Bs"];
+    const rows = list.map(({ r }) => [r.id, r.nombre, r.cedula, r.cargo, getTurnoTexto(r), r.salarioMensual.toFixed(2), r.mLab.toFixed(2), r.mDesc.toFixed(2), r.m004.toFixed(2), r.m005.toFixed(2), r.m002.toFixed(2), r.m003.toFixed(2), r.totalAsig.toFixed(2), r.m101.toFixed(2), r.m102.toFixed(2), r.m103.toFixed(2), r.m104.toFixed(2), r.totalDed.toFixed(2), r.neto.toFixed(2)]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), "Recibos_Nomina");
+
+    XLSX.writeFile(wb, `Nomina_SLWA_${document.getElementById("perHasta").value}.xlsx`);
+  }
+
+  function showToast(msg, type = "info") {
+    const box = document.getElementById("toastBox"), t = document.createElement("div");
+    t.className = `${type === "success" ? "bg-[#1B4D2E] border-l-4 border-[#E5C558]" : "bg-red-700 border-l-4 border-red-300"} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold`;
+    t.innerText = msg; box.appendChild(t); setTimeout(() => t.remove(), 4000);
+  }
+</script>
+</body>
+</html>
