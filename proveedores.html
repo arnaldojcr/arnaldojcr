@@ -62,6 +62,7 @@
     .bd:empty { display: none; }
 
     main { max-width: 1260px; margin: 0 auto; padding: 16px; }
+    main.ancho { max-width: none; padding: 16px 20px; }
     section { display: none; }
     section.on { display: block; }
 
@@ -75,12 +76,14 @@
 
     label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); font-weight: 600; gap: 3px; }
     .req { color: #dc2626; }
-    input, select { font: inherit; padding: 6px 8px; border: 1px solid #b9c4c0; border-radius: 5px; color: var(--text); background: #fff; min-width: 0; }
-    input:focus, select:focus { outline: 2px solid var(--primary-light); border-color: var(--primary-light); }
+    input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #b9c4c0; border-radius: 5px; color: var(--text); background: #fff; min-width: 0; }
+    textarea { width: 100%; min-height: 200px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-light); border-color: var(--primary-light); }
     input[readonly] { background: #eef2ef; color: #4b5563; }
 
     .btn, .btn-lbl { font: 600 13px inherit; padding: 7px 14px; border-radius: 5px; border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
     .btn:hover, .btn-lbl:hover { background: var(--primary-light); }
+    .btn:disabled { opacity: .45; cursor: default; }
     .btn.s, .btn-lbl.s { background: #fff; color: var(--primary); }
     .btn.x { border-color: var(--out); color: var(--out); background: #fff; padding: 4px 9px; font-size: 12px; }
     .btn.gold { background: var(--gold); border-color: var(--gold); color: #1B4D2E; }
@@ -92,7 +95,7 @@
     th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
     th { font-size: 11.5px; color: var(--muted); font-weight: 700; background: #f8fafc; }
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-    .em { color: var(--muted); padding: 14px 4px; }
+    .em { color: var(--muted); padding: 12px 4px; }
 
     .kp, .kc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kp div, .kb { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 8px; padding: 12px 14px; text-align: left; }
@@ -149,21 +152,50 @@
     .lg i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; }
     svg { width: 100%; height: auto; display: block; }
 
+    /* Programación de pagos */
+    .pg table { min-width: 1320px; }
+    .pg th:first-child, .pg td:first-child { position: sticky; left: 0; z-index: 2; background: #fff; box-shadow: 2px 0 0 var(--border); min-width: 160px; max-width: 220px; white-space: normal; }
+    .pg tfoot td:first-child { background: #f1f5f3; }
+    .pg tr.rc td { background: #f1ebfb; }
+    .pg tr.rc td:first-child { background: #f1ebfb; }
+    .pg td.rcd input { border-color: #8c6cc9; background: #e4daf7; }
+    .pg tr.rc small { color: #6b4fb0; }
+    .lgv { color: #6b4fb0; font-size: 12.5px; font-weight: 600; }
+    .pg tr.ex td:first-child { background: #fbdfd9; }
+    .pg tr.ex td:first-child b { color: #9d3320; }
+    .pg th { vertical-align: bottom; }
+    .pg th.hoy { background: #dcefe8; color: var(--primary); }
+    .pg td { padding: 4px 6px; }
+    .pg td input { width: 88px; text-align: right; padding: 4px 6px; }
+    .pg td.vd input { border-color: #b8482e; background: #fbeee9; }
+    .pg tfoot td { font-weight: 700; background: #f1f5f3; }
+    .pg th small { display: block; font-weight: 400; }
+    .cb { display: block; color: var(--muted); font-size: 10.5px; text-align: right; white-space: nowrap; min-height: 14px; }
+
+    /* Modales */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px; }
     .modal-bg.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 10px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; border-top: 4px solid var(--gold); box-shadow: 0 18px 36px rgba(0,0,0,0.25); }
+    .modal-card { background: #fff; border-radius: 10px; max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; border-top: 4px solid var(--gold); box-shadow: 0 18px 36px rgba(0,0,0,0.25); }
     .modal-head { background: var(--primary); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 16px; font-size: 13px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .modal-body-stack { padding: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 12px; }
     .detail-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; }
     .detail-box h4 { margin: 0 0 6px; color: var(--primary); font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
     .detail-box p { margin: 3px 0; font-size: 12px; }
+    .wr { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .imp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fbfdfb; }
+    .imp-row.disabled { opacity: 0.5; background: #f8fafc; }
+    .imp-row label { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; cursor: pointer; flex: 1; }
+    .imp-badge { background: #e3ece9; color: var(--primary); border-radius: 12px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
 
-    #av { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1B4D2E; color: #fff; border-bottom: 3px solid var(--gold); padding: 9px 16px; border-radius: 8px; z-index: 99; max-width: 90vw; font-weight: 600; }
+    #av { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1B4D2E; color: #fff; border-bottom: 3px solid var(--gold); padding: 9px 16px; border-radius: 8px; z-index: 150; max-width: 90vw; font-weight: 600; }
     [hidden] { display: none !important; }
     @media print {
-      header button, nav, .btn, .btn-lbl, .ap form, .ocr-box, form, .bar, .chs, .modal-bg { display: none !important; }
+      header button, nav, .btn, .btn-lbl, .ap form, .ocr-box, form, .bar, .chs, .modal-bg, .kp { display: none !important; }
       body { background: #fff; }
-      section { display: block !important; }
+      section.on { display: block !important; }
+      .pg table { min-width: 0; }
+      .pg td input { border: 0; width: 62px; }
     }
   </style>
 </head>
@@ -177,8 +209,9 @@
     </div>
     <div class="header-actions">
       <button class="gold-btn" onclick="syncAll()">🔄 Sincronizar</button>
-      <button onclick="exportarCSV()">📥 Exportar Facturas</button>
-      <button onclick="exportarProveedoresExcel()">📥 Exportar Proveedores</button>
+      <button onclick="openExportModal()">💾 Exportar Todo / Respaldo</button>
+      <button onclick="$('#globalImportInput').click()">📂 Importar Datos (Selectivo)</button>
+      <input type="file" id="globalImportInput" accept=".json,.xlsx,.xls,.csv" hidden onchange="handleGlobalImportFile(this)" />
       <button onclick="window.print()">🖨️ PDF</button>
     </div>
   </div>
@@ -194,6 +227,7 @@
 
 <nav role="tablist">
   <button role="tab" data-t="c" aria-selected="true">Cuentas por pagar<span class="bd" id="bd"></span></button>
+  <button role="tab" data-t="g">Programación de pagos</button>
   <button role="tab" data-t="p">Directorio de Proveedores</button>
   <button role="tab" data-t="m">Ingresos y egresos (Bs. / $)</button>
   <button role="tab" data-t="b">Balance y gráficas</button>
@@ -203,13 +237,14 @@
   <!-- PESTAÑA 1: CUENTAS POR PAGAR -->
   <section id="c" class="on">
     <div class="kc" id="kc"></div>
+    <div class="pn gold-top" id="rp" hidden></div>
 
     <div class="pn gold-top">
       <h2>📷 Escaneo Automático de Factura (OCR Local Gratuito)</h2>
       <div class="ocr-box">
         <div>
           <input type="file" id="scanInput" accept="image/*" capture="environment" hidden onchange="scanInvoiceImage(this)" />
-          <button type="button" class="btn gold" onclick="document.getElementById('scanInput').click()">📷 Tomar Foto / Subir Factura</button>
+          <button type="button" class="btn gold" onclick="$('#scanInput').click()">📷 Tomar Foto / Subir Factura</button>
           <div class="ocr-progress" id="ocrProgressBar"><i id="ocrProgressFill"></i></div>
           <small id="ocrStatus" style="display:block;color:var(--muted);margin-top:5px;">
             Detecta automáticamente RIF/Cédula, Razón Social/Comercial, N° Factura, Control, Fecha y Total.
@@ -255,7 +290,36 @@
     <div id="lf"></div>
   </section>
 
-  <!-- PESTAÑA 2: DIRECTORIO DE PROVEEDORES -->
+  <!-- PESTAÑA 2: PROGRAMACIÓN DE PAGOS -->
+  <section id="g">
+    <div class="kp" id="kg"></div>
+    <div class="pn">
+      <div class="bar">
+        <button class="btn s" onclick="semana(-1)">‹ Semana anterior</button>
+        <button class="btn s" onclick="semana(0)">Esta semana</button>
+        <button class="btn s" onclick="semana(1)">Semana siguiente ›</button>
+        <b id="sw"></b>
+        <span class="lgv">■ Violeta: egresos recurrentes</span>
+        <label style="flex-direction:row;align-items:center;gap:6px;margin-left:auto;">
+          Facturas que vencen en menos de
+          <select id="hz" onchange="cambiarHorizonte(this.value)">
+            <option value="7">7</option>
+            <option value="14">14</option>
+            <option value="21">21</option>
+            <option value="30">30</option>
+            <option value="60">60</option>
+          </select> días
+        </label>
+        <button class="btn" onclick="sugerir()">Sugerir fechas de pago</button>
+        <button class="btn gold" onclick="abrirWA()">💬 Solicitar pago (WhatsApp)</button>
+        <button class="btn s" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn s" id="pf" onclick="pantalla()">⤢ Pantalla completa</button>
+      </div>
+      <div class="tw pg" id="tg"></div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 3: DIRECTORIO DE PROVEEDORES -->
   <section id="p">
     <div class="pn">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
@@ -311,7 +375,6 @@
           </div>
         </div>
 
-        <!-- EDITOR DE RUBROS Y % MERMA PARA MERCABAR -->
         <div id="mercabarRubrosBox" class="mercabar-box" hidden>
           <h3>🚜 Rubros y % de Merma en Mercabar</h3>
           <div class="bar" style="margin-bottom:8px;">
@@ -425,8 +488,7 @@
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <button type="button" class="btn s" onclick="cargarCatalogoMercabarInicial()" title="Crear los 10 proveedores base de Mercabar en Google Sheets">🚜 Cargar 10 Prov. Mercabar</button>
-          <input type="file" id="importProvInput" accept=".xlsx,.xls,.csv" hidden onchange="importProveedoresFile(this)" />
-          <label for="importProvInput" class="btn-lbl gold">📂 Importar</label>
+          <button type="button" class="btn gold" onclick="$('#globalImportInput').click()">📂 Importar</button>
           <button type="button" class="btn s" onclick="exportarProveedoresExcel()">📥 Excel (.xlsx)</button>
           <button type="button" class="btn s" onclick="exportarProveedoresCSV()">📥 CSV</button>
         </div>
@@ -435,10 +497,15 @@
     </div>
   </section>
 
-  <!-- PESTAÑA 3: INGRESOS Y EGRESOS -->
+  <!-- PESTAÑA 4: INGRESOS Y EGRESOS -->
   <section id="m">
     <div class="bar"><label style="flex-direction:row;align-items:center;gap:8px">Mes a revisar <input type="month" id="mes" onchange="render()" /></label></div>
     <div class="kp" id="km"></div>
+
+    <div class="pn">
+      <h2>Ver egresos del mes por rubro</h2>
+      <div class="chs" id="rf" style="margin:0;"></div>
+    </div>
 
     <div class="pn">
       <h2>Ingresos del Día (Canales en Bs. y en $)</h2>
@@ -469,13 +536,37 @@
       </form>
       <div class="bar" style="margin:10px 0 0"><input id="nk" placeholder="Nueva categoría" style="max-width:220px" /><button type="button" class="btn s" onclick="addCategoria()">Añadir categoría</button></div>
       <div class="lst" id="lk"></div>
+      <p class="em" style="padding-bottom:0;">Los abonos a facturas se registran automáticamente como egreso «Pago a proveedores» desde Cuentas por pagar o Programación de pagos.</p>
+    </div>
+
+    <div class="pn">
+      <h2>Egresos Recurrentes</h2>
+      <p class="em" style="padding:0 0 10px;">Programa los gastos que se repiten (electricidad, nómina, alquiler, internet…). Al pagarlos, pasan a Google Sheets y se reprograma el siguiente período.</p>
+      <form id="fr" class="form-grid">
+        <label>Nombre<span class="req">*</span> <input name="nombre" required placeholder="Ej. Electricidad / Nómina" /></label>
+        <label>Rubro <select name="cat" id="rc" required></select></label>
+        <label>Moneda <select name="moneda"><option value="USD">Dólares ($)</option><option value="Bs">Bolívares (Bs.)</option></select></label>
+        <label>Monto estimado (opcional) <input name="monto" type="number" min="0" step="0.01" placeholder="0.00" /></label>
+        <label>Se repite
+          <select name="freq" onchange="$('#rn').hidden=(this.value!=='dias')">
+            <option value="sem">Cada semana</option>
+            <option value="quin">Cada 15 días</option>
+            <option value="men" selected>Cada mes</option>
+            <option value="dias">Cada cierto número de días…</option>
+          </select>
+        </label>
+        <label id="rn" hidden>Cada cuántos días <input name="n" type="number" min="1" value="7" /></label>
+        <label>Próximo pago<span class="req">*</span> <input name="prox" type="date" required /></label>
+        <div><button class="btn">Programar recurrente</button></div>
+      </form>
+      <div id="lr" style="margin-top:12px;"></div>
     </div>
 
     <div class="pn"><h2>Comparación Diaria del Mes (Consolidado en $)</h2><div id="cg"></div><div class="tw" id="cd" style="margin-top:10px;"></div></div>
     <div class="pn"><h2>Movimientos del Mes</h2><div class="tw" id="tm"></div></div>
   </section>
 
-  <!-- PESTAÑA 4: BALANCE Y GRÁFICAS -->
+  <!-- PESTAÑA 5: BALANCE Y GRÁFICAS -->
   <section id="b">
     <div class="kp">
       <div><span>Ingresos Totales</span><b class="in" id="ki"></b><small id="kiBs"></small></div>
@@ -488,6 +579,7 @@
   </section>
 </main>
 
+<!-- MODAL FICHA DE PROVEEDOR -->
 <div id="provModal" class="modal-bg" onclick="if(event.target===this) closeProvModal()">
   <div class="modal-card">
     <div class="modal-head">
@@ -498,11 +590,122 @@
   </div>
 </div>
 
+<!-- MODAL SOLICITAR PAGO POR WHATSAPP -->
+<div id="wa" class="modal-bg" onclick="if(event.target===this) closeWA()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>💬 Solicitar Pago por WhatsApp</strong>
+      <button onclick="closeWA()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="modal-body-stack">
+      <label>Día a solicitar <select id="sd" onchange="waMsg()"></select></label>
+      <label>Mensaje (puedes editarlo antes de enviar)<textarea id="wt"></textarea></label>
+      <div>
+        <strong style="font-size:13px;color:var(--primary);display:block;margin-bottom:6px;">¿A quién se lo envías?</strong>
+        <div id="wl" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="wq" class="wr" style="margin-top:8px;"></div>
+        <form class="wr" style="margin-top:10px;" onsubmit="event.preventDefault();waAgregar()">
+          <input id="wn" placeholder="Nombre" style="flex:1;min-width:130px" />
+          <input id="wp" placeholder="Número: 0414-1234567 o +58 414 1234567" style="flex:1.6;min-width:200px" />
+          <button class="btn s">Añadir número</button>
+        </form>
+        <p class="em" style="padding:6px 0 0;">WhatsApp se abre con el mensaje ya escrito y tú solo pulsas «Enviar».</p>
+      </div>
+      <div class="wr">
+        <button class="btn" onclick="waTodos()">Enviar a los marcados</button>
+        <button class="btn s" onclick="waCopiar()">Copiar mensaje</button>
+        <button class="btn s" style="margin-left:auto" onclick="closeWA()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EXPORTAR TODO -->
+<div id="exportModal" class="modal-bg" onclick="if(event.target===this) closeExportModal()">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="modal-head">
+      <strong>💾 Exportar Base de Datos y Reportes</strong>
+      <button onclick="closeExportModal()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="modal-body-stack">
+      <p style="margin:0;color:var(--muted);">Elige el formato en el que deseas respaldar o descargar tu información:</p>
+      <div class="detail-box">
+        <h4>📦 Respaldo Completo (Todas las tablas y módulos)</h4>
+        <p>Incluye Proveedores, Facturas, Abonos, Movimientos, Recurrentes, Programación semanal, Contactos WhatsApp, Canales y Categorías.</p>
+        <div class="wr" style="margin-top:8px;">
+          <button class="btn" onclick="exportarTodoJSON()">💾 Respaldo Completo (.json)</button>
+          <button class="btn gold" onclick="exportarTodoExcel()">📊 Libro Completo Excel (.xlsx)</button>
+        </div>
+      </div>
+      <div class="detail-box">
+        <h4>📄 Exportaciones Individuales</h4>
+        <div class="wr" style="margin-top:8px;">
+          <button class="btn s" onclick="exportarProveedoresExcel()">📥 Proveedores (.xlsx)</button>
+          <button class="btn s" onclick="exportarProveedoresCSV()">📥 Proveedores (.csv)</button>
+          <button class="btn s" onclick="exportarCSV()">📥 Facturas CxP (.csv)</button>
+        </div>
+      </div>
+      <div class="wr" style="justify-content:flex-end;">
+        <button class="btn s" onclick="closeExportModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTADOR SELECTIVO -->
+<div id="importModal" class="modal-bg" onclick="if(event.target===this && !importRunning) closeImportModal()">
+  <div class="modal-card" style="max-width:660px;">
+    <div class="modal-head">
+      <strong>📂 Importación Selectiva de Base de Datos</strong>
+      <button onclick="if(!importRunning) closeImportModal()" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div class="modal-body-stack">
+      <div class="pay-hint" id="impSource" style="margin:0;"></div>
+      <div class="wr" style="justify-content:space-between;">
+        <strong style="color:var(--primary);">Selecciona qué módulos de datos deseas importar:</strong>
+        <div class="wr">
+          <button type="button" class="btn s" style="padding:3px 9px;font-size:12px;" onclick="toggleAllImportChecks(true)">Marcar todo</button>
+          <button type="button" class="btn s" style="padding:3px 9px;font-size:12px;" onclick="toggleAllImportChecks(false)">Desmarcar todo</button>
+        </div>
+      </div>
+
+      <div id="impList" style="display:flex;flex-direction:column;gap:7px;"></div>
+
+      <div class="detail-box" id="impOpts">
+        <h4>⚙️ Opciones de Importación</h4>
+        <div class="form-grid" style="margin-top:6px;">
+          <label>Modo para datos locales (Recurrentes, Programación, Contactos, Listas)
+            <select id="impLocalMode">
+              <option value="merge">Combinar con los existentes</option>
+              <option value="replace">Reemplazar los existentes</option>
+            </select>
+          </label>
+          <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text);padding-top:16px;">
+            <input type="checkbox" id="impSkipDup" checked />
+            Omitir facturas o abonos duplicados
+          </label>
+        </div>
+      </div>
+
+      <div id="impProgressWrap" hidden>
+        <div class="ocr-progress" style="display:block;width:100%;height:10px;"><i id="impProgressFill"></i></div>
+        <small id="impStatus" style="display:block;margin-top:5px;color:var(--primary);font-weight:600;"></small>
+      </div>
+
+      <div class="wr" style="justify-content:flex-end;">
+        <button type="button" class="btn s" id="impCancelBtn" onclick="closeImportModal()">Cancelar</button>
+        <button type="button" class="btn gold" id="impConfirmBtn" onclick="ejecutarImportacionSelectiva()">🚀 Importar Seleccionados</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="av" hidden role="status"></div>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPIuIEEgfzPrpM1OKNIFX_K3Oku8Qj9f3PiQXG80e7lj1n3cBX12NDe0mP-H2copQ/exec";
   const BCV_KEY = "hm_slwa_prov_bcv_v1";
+  const EXTRA_KEY = "hm_slwa_extra_v1";
 
   const BASE_MERCABAR_10 = [
     { Razon_Social: "Alicia", Nombre_Comercial: "Alicia", Rubros_Mercabar: "Tomate:12 | Cebolla:7 | Pimentón:10" },
@@ -523,15 +726,22 @@
       { nombre: "Punto de venta", moneda: "Bs" }, { nombre: "Biopago", moneda: "Bs" },
       { nombre: "Pago Móvil", moneda: "Bs" }, { nombre: "Efectivo $", moneda: "USD" }, { nombre: "Zelle", moneda: "USD" }
     ],
-    categoriasEgreso: ["Pago a proveedores", "Fletes", "Servicios", "Mantenimiento", "Nómina", "Otros egresos"]
+    categoriasEgreso: ["Pago a proveedores", "Fletes", "Servicios", "Mantenimiento", "Nómina", "Otros egresos"],
+    recurrentes: [],
+    programa: {},
+    horizonte: 14,
+    contactos: []
   };
 
   let tab = "c", fil = "pend", abierta = null, editProvId = null, editFacId = null, detailsOpen = false;
-  let mercabarRubrosList = [];
+  let mercabarRubrosList = [], semIni = null, rub = "", RB = [], rpOpen = null;
+  let waDone = new Set(), waCola = [], pendingImport = null, importRunning = false;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
   const getBcv = () => { const v = parseFloat($("#bcvRate").value); return v > 0 ? v : 1; };
   const fmtVE = n => (Number(n) || 0).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtUSD = n => "$" + fmtVE(n);
@@ -539,9 +749,35 @@
   const num = v => parseFloat(String(v || "0").replace(",", ".")) || 0;
   const provNombre = p => p ? (p.Nombre_Comercial || p.Razon_Social || p.Nombre || "") : "";
   const provLegal = p => p ? (p.Razon_Social || p.Nombre || "") : "";
+  const addD = (f, n) => new Date(Date.parse(f + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dd = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+  const fF = f => String(f || "").split("-").reverse().join("/");
 
   let avT;
   function aviso(msg) { const a = $("#av"); a.textContent = msg; a.hidden = false; clearTimeout(avT); avT = setTimeout(() => a.hidden = true, 6500); }
+
+  function loadExtraLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(EXTRA_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (Array.isArray(raw.recurrentes)) db.recurrentes = raw.recurrentes;
+        if (raw.programa && typeof raw.programa === "object") db.programa = raw.programa;
+        if (raw.horizonte) db.horizonte = +raw.horizonte || 14;
+        if (Array.isArray(raw.contactos)) db.contactos = raw.contactos;
+      }
+    } catch (e) {}
+  }
+
+  function saveExtraLocal() {
+    try {
+      localStorage.setItem(EXTRA_KEY, JSON.stringify({
+        recurrentes: db.recurrentes,
+        programa: db.programa,
+        horizonte: db.horizonte,
+        contactos: db.contactos
+      }));
+    } catch (e) {}
+  }
 
   function formatCedulaStr(str) {
     let raw = String(str || "").toUpperCase().replace(/[^VE0-9]/g, "");
@@ -596,14 +832,10 @@
       return m ? { nombre: m[1].trim(), merma: parseFloat(m[2].replace(",", ".")) || 0 } : { nombre: s, merma: 10 };
     }).filter(Boolean);
   }
-
-  function serializeMercabarRubros() {
-    return mercabarRubrosList.map(r => `${r.nombre}:${r.merma}`).join(" | ");
-  }
+  function serializeMercabarRubros() { return mercabarRubrosList.map(r => `${r.nombre}:${r.merma}`).join(" | "); }
 
   function addMercabarRubro() {
-    const nombre = $("#mercNewRubro").value.trim();
-    const merma = parseFloat($("#mercNewMerma").value);
+    const nombre = $("#mercNewRubro").value.trim(), merma = parseFloat($("#mercNewMerma").value);
     if (!nombre) return aviso("Escribe el nombre del rubro.");
     const mVal = isNaN(merma) ? 10 : merma;
     const existing = mercabarRubrosList.find(r => r.nombre.toLowerCase() === nombre.toLowerCase());
@@ -612,12 +844,7 @@
     $("#mercNewRubro").value = ""; $("#mercNewMerma").value = "";
     renderMercabarRubrosChips();
   }
-
-  function removeMercabarRubro(idx) {
-    mercabarRubrosList.splice(idx, 1);
-    renderMercabarRubrosChips();
-  }
-
+  function removeMercabarRubro(idx) { mercabarRubrosList.splice(idx, 1); renderMercabarRubrosChips(); }
   function renderMercabarRubrosChips() {
     $("#mercRubrosChips").innerHTML = mercabarRubrosList.length
       ? mercabarRubrosList.map((r, i) => `<span class="ch2">${esc(r.nombre)} (${r.merma}%)<button type="button" onclick="removeMercabarRubro(${i})">×</button></span>`).join("")
@@ -625,23 +852,19 @@
   }
 
   async function cargarCatalogoMercabarInicial() {
-    if (!confirm("Se crearán/actualizarán los 10 proveedores base de Mercabar (Alicia, Chicho, Cuty, Roger, etc.) con sus rubros y mermas en Google Sheets. ¿Continuar?")) return;
+    if (!confirm("Se crearán/actualizarán los 10 proveedores base de Mercabar en Google Sheets. ¿Continuar?")) return;
     const payloadList = BASE_MERCABAR_10.map(item => ({
-      Razon_Social: item.Razon_Social,
-      Nombre_Comercial: item.Nombre_Comercial,
-      Categoria_Rubro: "Fruver (Frutas y Verduras)",
-      Condicion_Pago: "Contado",
-      Dias_Credito: "0",
-      Moneda_Facturacion: "Multimoneda ($ / Bs)",
-      Estatus: "Activo",
-      Proveedor_Mercabar: "Sí",
-      Rubros_Mercabar: item.Rubros_Mercabar
+      Razon_Social: item.Razon_Social, Nombre_Comercial: item.Nombre_Comercial,
+      Categoria_Rubro: "Fruver (Frutas y Verduras)", Condicion_Pago: "Contado", Dias_Credito: "0",
+      Moneda_Facturacion: "Multimoneda ($ / Bs)", Estatus: "Activo",
+      Proveedor_Mercabar: "Sí", Rubros_Mercabar: item.Rubros_Mercabar
     }));
     aviso("Cargando proveedores de Mercabar en Google Sheets...");
     await postProv("importProveedores", { proveedores: payloadList }, 1500);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    loadExtraLocal();
     const savedBcv = localStorage.getItem(BCV_KEY);
     if (savedBcv && parseFloat(savedBcv) > 0) $("#bcvRate").value = parseFloat(savedBcv).toFixed(2);
     else fetchBcvRate(true);
@@ -650,6 +873,7 @@
     $("#fi").elements.fecha.value = hoy();
     $("#fe").elements.fecha.value = hoy();
     $("#ff").elements.emision.value = hoy();
+    $("#fr").elements.prox.value = hoy();
     toggleDiasCredito("Contado");
 
     $("#fi").elements.fecha.addEventListener("change", renderDia);
@@ -667,7 +891,9 @@
 
   async function fetchBcvRate(silent = false) {
     try {
-      const r = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+      const r = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", { signal: c.signal });
+      clearTimeout(t);
       const j = await r.json();
       const rate = parseFloat(j && (j.promedio || j.venta || j.precio));
       if (rate > 0) {
@@ -703,105 +929,21 @@
     }
   }
 
-  async function postProv(action, payloadObj, delayMs = 900) {
+  async function postSilent(action, payloadObj) {
     await fetch(SCRIPT_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(Object.assign({ module: "proveedores", action }, payloadObj))
     });
+  }
+
+  async function postProv(action, payloadObj, delayMs = 900) {
+    await postSilent(action, payloadObj);
     setTimeout(syncAll, delayMs);
   }
 
-  function normHeaderKey(h) {
-    return String(h || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_");
-  }
-
-  function importProveedoresFile(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const ext = file.name.split(".").pop().toLowerCase();
-
-    const processAoa = async aoa => {
-      if (!aoa || aoa.length < 2) return aviso("❌ El archivo no contiene filas de proveedores.");
-      const headers = aoa[0].map(normHeaderKey);
-      const col = (...names) => {
-        for (const n of names) { const idx = headers.findIndex(h => h === n || h.includes(n)); if (idx !== -1) return idx; }
-        return -1;
-      };
-
-      const iCod = col("codigo"), iRaz = col("razon_social", "nombre_legal", "nombre"), iCom = col("nombre_comercial", "marca", "tienda");
-      const iCed = col("cedula", "ci"), iRif = col("rif"), iDirF = col("direccion_fiscal", "direccion");
-      const iTipoP = col("tipo_persona"), iCondF = col("condicion_fiscal"), iTel = col("telefono_principal", "telefono");
-      const iWha = col("whatsapp"), iCor = col("correo_facturacion", "correo", "email"), iCont = col("persona_contacto", "contacto");
-      const iDirA = col("direccion_almacen", "almacen"), iBan = col("banco"), iTipC = col("tipo_cuenta");
-      const iCue = col("numero_cuenta", "cuenta"), iTit = col("titular_cuenta", "titular"), iRifT = col("rif_ci_titular");
-      const iPmTel = col("pago_movil_tel", "pago_movil_telefono"), iPmBan = col("pago_movil_banco"), iPmId = col("pago_movil_id");
-      const iDiv = col("cuenta_divisas", "divisas", "zelle", "binance"), iRub = col("categoria_rubro", "rubro", "categoria");
-      const iCondP = col("condicion_pago"), iDias = col("dias_credito", "dias"), iLim = col("limite_credito", "limite");
-      const iMon = col("moneda_facturacion", "moneda"), iIva = col("retencion_iva_pct", "ret_iva"), iIslr = col("retencion_islr_pct", "ret_islr");
-      const iEst = col("estatus", "estado"), iMerc = col("proveedor_mercabar", "mercabar"), iMercRub = col("rubros_mercabar");
-
-      if (iRaz === -1 && iCom === -1) return aviso("❌ El archivo debe tener al menos la columna Razón Social o Nombre.");
-
-      const lista = [];
-      for (let r = 1; r < aoa.length; r++) {
-        const row = aoa[r];
-        if (!row || !row.length) continue;
-        const raz = iRaz >= 0 ? String(row[iRaz] || "").trim() : "", com = iCom >= 0 ? String(row[iCom] || "").trim() : "";
-        if (!raz && !com) continue;
-        const diasVal = iDias >= 0 ? parseInt(row[iDias] || "0", 10) || 0 : 0;
-        const condPago = iCondP >= 0 && row[iCondP] ? String(row[iCondP]).trim() : (diasVal > 0 ? "Crédito" : "Contado");
-
-        lista.push({
-          Codigo: iCod >= 0 ? String(row[iCod] || "").trim() : "", Razon_Social: raz || com, Nombre_Comercial: com,
-          Cedula: iCed >= 0 ? formatCedulaStr(row[iCed]) : "", RIF: iRif >= 0 ? formatRifStr(row[iRif]) : "",
-          Direccion_Fiscal: iDirF >= 0 ? String(row[iDirF] || "").trim() : "",
-          Tipo_Persona: iTipoP >= 0 && row[iTipoP] ? String(row[iTipoP]).trim() : "Persona Jurídica",
-          Condicion_Fiscal: iCondF >= 0 && row[iCondF] ? String(row[iCondF]).trim() : "Contribuyente Ordinario",
-          Telefono_Principal: iTel >= 0 ? String(row[iTel] || "").trim() : "", WhatsApp: iWha >= 0 ? String(row[iWha] || "").trim() : "",
-          Correo_Facturacion: iCor >= 0 ? String(row[iCor] || "").trim().toLowerCase() : "", Persona_Contacto: iCont >= 0 ? String(row[iCont] || "").trim() : "",
-          Direccion_Almacen: iDirA >= 0 ? String(row[iDirA] || "").trim() : "", Banco: iBan >= 0 ? String(row[iBan] || "").trim() : "",
-          Tipo_Cuenta: iTipC >= 0 && row[iTipC] ? String(row[iTipC]).trim() : "Corriente",
-          Numero_Cuenta: iCue >= 0 ? String(row[iCue] || "").replace(/\D/g, "").slice(0, 20) : "",
-          Titular_Cuenta: iTit >= 0 ? String(row[iTit] || "").trim() : "", RIF_CI_Titular: iRifT >= 0 ? formatRifStr(row[iRifT]) : "",
-          Pago_Movil_Telefono: iPmTel >= 0 ? String(row[iPmTel] || "").trim() : "", Pago_Movil_Banco: iPmBan >= 0 ? String(row[iPmBan] || "").trim() : "",
-          Pago_Movil_ID: iPmId >= 0 ? formatRifStr(row[iPmId]) : "", Cuenta_Divisas: iDiv >= 0 ? String(row[iDiv] || "").trim() : "",
-          Categoria_Rubro: iRub >= 0 && row[iRub] ? String(row[iRub]).trim() : "Otros",
-          Condicion_Pago: condPago, Dias_Credito: String(condPago === "Contado" ? 0 : diasVal),
-          Limite_Credito: iLim >= 0 ? String(row[iLim] || "0") : "0",
-          Moneda_Facturacion: iMon >= 0 && row[iMon] ? String(row[iMon]).trim() : "Multimoneda ($ / Bs)",
-          Retencion_IVA_Pct: iIva >= 0 && row[iIva] !== "" ? String(row[iIva]) : "75",
-          Retencion_ISLR_Pct: iIslr >= 0 && row[iIslr] !== "" ? String(row[iIslr]) : "0",
-          Estatus: iEst >= 0 && row[iEst] ? String(row[iEst]).trim() : "Activo",
-          Proveedor_Mercabar: iMerc >= 0 && row[iMerc] ? String(row[iMerc]).trim() : "No",
-          Rubros_Mercabar: iMercRub >= 0 ? String(row[iMercRub] || "").trim() : ""
-        });
-      }
-
-      if (!lista.length) return aviso("❌ No se encontraron proveedores válidos.");
-      aviso(`Importando ${lista.length} proveedores a Google Sheets...`);
-      await postProv("importProveedores", { proveedores: lista }, 1800);
-    };
-
-    const reader = new FileReader();
-    if (ext === "csv") {
-      reader.onload = ev => {
-        const lines = ev.target.result.replace(/\r\n/g, "\n").split("\n").filter(l => l.trim());
-        const sep = lines[0] && lines[0].split(";").length > lines[0].split(",").length ? ";" : ",";
-        processAoa(lines.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim())));
-      };
-      reader.readAsText(file, "UTF-8");
-    } else {
-      reader.onload = ev => {
-        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
-        processAoa(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }));
-      };
-      reader.readAsArrayBuffer(file);
-    }
-    input.value = "";
-  }
-
+  /* ================= OCR DE FACTURAS ================= */
   async function scanInvoiceImage(input) {
     const file = input.files[0];
     if (!file) return;
@@ -861,6 +1003,7 @@
     f.origen.value = "Escaneo"; autoVence(); updateFacturaPreview();
   }
 
+  /* ================= PROVEEDORES ================= */
   const provById = id => db.proveedores.find(p => p.ID_Proveedor === id);
   function sigCodigo() { return "P-" + String(Math.max(0, ...db.proveedores.map(p => +((/^P-(\d+)$/.exec(p.Codigo) || [0, 0])[1]))) + 1).padStart(4, "0"); }
 
@@ -881,8 +1024,7 @@
       Condicion_Pago: f.condicion_pago.value, Dias_Credito: f.condicion_pago.value === "Contado" ? "0" : (f.dias.value || "0"),
       Limite_Credito: f.limite.value || "0", Moneda_Facturacion: f.moneda_fac.value,
       Retencion_IVA_Pct: f.ret_iva.value, Retencion_ISLR_Pct: f.ret_islr.value || "0",
-      Estatus: f.estatus.value,
-      Proveedor_Mercabar: f.es_mercabar.value,
+      Estatus: f.estatus.value, Proveedor_Mercabar: f.es_mercabar.value,
       Rubros_Mercabar: f.es_mercabar.value === "Sí" ? serializeMercabarRubros() : ""
     };
     await postProv("saveProveedor", { proveedor: prov });
@@ -917,11 +1059,9 @@
     toggleDiasCredito(f.condicion_pago.value); f.dias.value = p.Dias_Credito || "0"; f.limite.value = p.Limite_Credito || "0";
     f.moneda_fac.value = p.Moneda_Facturacion || "Multimoneda ($ / Bs)"; f.ret_iva.value = p.Retencion_IVA_Pct || "75";
     f.ret_islr.value = p.Retencion_ISLR_Pct || "0"; f.estatus.value = p.Estatus || "Activo";
-
     f.es_mercabar.value = p.Proveedor_Mercabar || "No";
     mercabarRubrosList = parseRubrosMercabarStr(p.Rubros_Mercabar);
     toggleMercabarBox(f.es_mercabar.value);
-
     const hasDetails = Boolean(p.Direccion_Fiscal || p.Banco || p.Numero_Cuenta || p.Pago_Movil_Telefono || p.Cuenta_Divisas);
     toggleProvDetails(hasDetails);
     $("#pt").textContent = "Editando Proveedor: " + provLegal(p);
@@ -970,14 +1110,16 @@
   function closeProvModal() { $("#provModal").classList.remove("open"); }
 
   async function borrarP(id) {
-    if (!confirm("¿Eliminar este proveedor?")) return;
+    const p = provById(id);
+    if (db.facturas.some(f => f.ID_Proveedor === id && estFactura(f).e !== "pag")) {
+      return alert(`No puedes eliminar a "${provNombre(p)}" porque tiene facturas pendientes por pagar. Págalas o elimínalas primero.`);
+    }
+    if (!confirm(`¿Eliminar al proveedor "${provNombre(p)}"?`)) return;
     await postProv("deleteProveedor", { id_proveedor: id });
     aviso("Solicitud de eliminación enviada.");
   }
 
-  const addD = (f, n) => new Date(Date.parse(f + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-  const dd = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-
+  /* ================= CUENTAS POR PAGAR ================= */
   function buscarProvInput(v) {
     v = String(v || "").trim().toLowerCase();
     if (!v) return null;
@@ -1021,9 +1163,14 @@
     const x = db.facturas.find(y => y.ID_Factura === id), f = $("#ff").elements; if (!x) return; editFacId = id;
     f.prov.value = `${x.Codigo_Prov} · ${x.Proveedor}`; f.numero.value = x.Numero_Factura; f.control.value = x.Numero_Control || "";
     f.emision.value = x.Fecha_Emision; f.vence.value = x.Fecha_Vencimiento; f.moneda.value = x.Moneda || "USD"; f.monto.value = x.Monto_Original;
-    $("#ft").textContent = "Editando Factura " + x.Numero_Factura; $("#fb").textContent = "Guardar cambios"; $("#fc").hidden = false; window.scrollTo(0, 0);
+    $("#ft").textContent = "Editando Factura " + x.Numero_Factura; $("#fb").textContent = "Guardar cambios"; $("#fc").hidden = false; tab = "c"; render(); window.scrollTo(0, 0);
   }
-  async function borrarF(id) { if (confirm("¿Eliminar esta factura y sus abonos?")) { await postProv("deleteFactura", { id_factura: id }); abierta = null; aviso("Factura eliminada."); } }
+  async function borrarF(id) {
+    if (confirm("¿Eliminar esta factura y sus abonos?")) {
+      delete db.programa[id]; saveExtraLocal();
+      await postProv("deleteFactura", { id_factura: id }); abierta = null; aviso("Factura eliminada.");
+    }
+  }
   async function abonar(facId, e) {
     e.preventDefault();
     const fac = db.facturas.find(f => f.ID_Factura === facId), el = e.target.elements, bcv = getBcv(), mon = el.moneda.value, orig = num(el.monto.value), usd = mon === "Bs" ? (orig / bcv) : orig, saldo = num(fac.Saldo_USD);
@@ -1032,6 +1179,17 @@
     aviso("Abono registrado.");
   }
   async function borrarAb(idAbono) { if (confirm("¿Eliminar este abono?")) { await postProv("deleteAbono", { id_abono: idAbono }); aviso("Abono eliminado."); } }
+
+  /* ================= INGRESOS, EGRESOS Y RECURRENTES ================= */
+  function setRub(i) { rub = i < 0 ? "" : RB[i]; render(); }
+  function renderRubros(MM) {
+    const ET = {};
+    MM.filter(m => m.Tipo === "egreso").forEach(m => { const c = m.Categoria_Canal || "Otros egresos"; ET[c] = (ET[c] || 0) + num(m.Monto_USD); });
+    RB = [...new Set([...db.categoriasEgreso, "Pago a proveedores", ...Object.keys(ET)])];
+    const tot = Object.values(ET).reduce((a, b) => a + b, 0);
+    $("#rf").innerHTML = `<button class="ch${rub ? "" : " on"}" onclick="setRub(-1)">Todos los egresos · ${fmtUSD(tot)}</button>` +
+      RB.map((c, i) => `<button class="ch${rub === c ? " on" : ""}" onclick="setRub(${i})">${esc(c)} · ${fmtUSD(ET[c] || 0)}</button>`).join("");
+  }
 
   function valDia(fecha, canalNombre) { const m = db.movimientos.find(x => x.Tipo === "ingreso" && x.Fecha === fecha && x.Categoria_Canal === canalNombre); return m ? num(m.Monto_Original) : ""; }
   $("#fi").onsubmit = async e => {
@@ -1048,15 +1206,339 @@
   async function addCanal() { const nombre = $("#nc").value.trim(), moneda = $("#ncMon").value; if (!nombre) return; if (db.canalesIngreso.some(c => c.nombre.toLowerCase() === nombre.toLowerCase())) return alert("Ya existe."); db.canalesIngreso.push({ nombre, moneda }); $("#nc").value = ""; await postProv("saveListas", { canalesIngreso: db.canalesIngreso }); render(); }
   async function quitarCanal(idx) { const c = db.canalesIngreso[idx]; if (db.movimientos.some(m => m.Tipo === "ingreso" && m.Categoria_Canal === c.nombre)) return alert("Tiene movimientos."); db.canalesIngreso.splice(idx, 1); await postProv("saveListas", { canalesIngreso: db.canalesIngreso }); render(); }
   async function addCategoria() { const cat = $("#nk").value.trim(); if (!cat) return; if (db.categoriasEgreso.some(x => x.toLowerCase() === cat.toLowerCase())) return alert("Ya existe."); db.categoriasEgreso.push(cat); $("#nk").value = ""; await postProv("saveListas", { categoriasEgreso: db.categoriasEgreso }); render(); }
-  async function quitarCategoria(idx) { const cat = db.categoriasEgreso[idx]; if (db.movimientos.some(m => m.Tipo === "egreso" && m.Categoria_Canal === cat)) return alert("Tiene movimientos."); db.categoriasEgreso.splice(idx, 1); await postProv("saveListas", { categoriasEgreso: db.categoriasEgreso }); render(); }
+  async function quitarCategoria(idx) { const cat = db.categoriasEgreso[idx]; if (db.movimientos.some(m => m.Tipo === "egreso" && m.Categoria_Canal === cat) || db.recurrentes.some(r => r.cat === cat)) return alert("Tiene movimientos o recurrentes asociados."); db.categoriasEgreso.splice(idx, 1); await postProv("saveListas", { categoriasEgreso: db.categoriasEgreso }); render(); }
 
+  /* Egresos Recurrentes */
+  function addMes(f, k, dia) {
+    const [y, m] = f.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 + k, 1)), ult = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), Math.min(dia, ult))).toISOString().slice(0, 10);
+  }
+  function sigFecha(r) { return r.freq === "men" ? addMes(r.prox, 1, r.dia || +r.prox.slice(8)) : addD(r.prox, r.freq === "sem" ? 7 : r.freq === "quin" ? 15 : Math.max(1, r.n || 1)); }
+  function frTxt(r) { return r.freq === "dias" ? "Cada " + r.n + " días" : { sem: "Cada semana", quin: "Cada 15 días", men: "Cada mes" }[r.freq]; }
+  const recUsd = r => { const m = num(r.monto); if (!m) return 0; return r.moneda === "Bs" ? m / getBcv() : m; };
+  const recBs = r => { const m = num(r.monto); if (!m) return 0; return r.moneda === "Bs" ? m : m * getBcv(); };
+
+  $("#fr").onsubmit = e => {
+    e.preventDefault();
+    const f = e.target.elements;
+    db.recurrentes.push({
+      id: uid(), nombre: f.nombre.value.trim(), cat: f.cat.value, moneda: f.moneda.value,
+      monto: num(f.monto.value), freq: f.freq.value, n: +f.n.value || 7, prox: f.prox.value, dia: +f.prox.value.slice(8)
+    });
+    saveExtraLocal();
+    e.target.reset(); f.prox.value = hoy(); $("#rn").hidden = true;
+    render();
+    aviso("Egreso recurrente programado.");
+  };
+
+  function filaRec(r) {
+    const d = dd(hoy(), r.prox), e = d < 0 ? "venc" : d <= 7 ? "prox" : "dia", t = d < 0 ? `Atrasado ${-d}d` : d === 0 ? "Toca hoy" : `En ${d}d`, ab = rpOpen === r.id;
+    const mUsd = recUsd(r), mBs = recBs(r);
+    return `<article class="fc ${e}"><div class="fh">
+      <div><b>${esc(r.nombre)}</b><small>${esc(r.cat)} · ${frTxt(r)} · Próximo: ${esc(r.prox)}</small></div>
+      <span class="tg ${e}">${t}</span>
+      <div class="fm"><b>${r.monto ? fmtUSD(mUsd) : "Variable"}</b><small>${r.monto ? fmtBs(mBs) : "Sin monto fijo"}</small></div>
+      <button class="btn s" onclick="rpOpen=${ab ? "null" : `'${r.id}'`};render()">${ab ? "Cerrar" : "Pagar"}</button>
+      ${ab ? "" : `<button class="btn x" onclick="borrarR('${r.id}')">✕</button>`}
+    </div>
+    ${ab ? `<div class="ap"><form onsubmit="pagarR('${r.id}', event)" class="form-grid">
+      <label>Fecha de pago <input name="fecha" type="date" value="${hoy()}" required /></label>
+      <label>Método <select name="metodo"><option>Transferencia</option><option>Pago Móvil</option><option>Efectivo $</option><option>Zelle</option><option>Efectivo Bs</option></select></label>
+      <label>Referencia <input name="ref" placeholder="N° Ref." /></label>
+      <label>Moneda <select name="moneda"><option value="USD" ${r.moneda !== "Bs" ? "selected" : ""}>Dólares ($)</option><option value="Bs" ${r.moneda === "Bs" ? "selected" : ""}>Bolívares (Bs.)</option></select></label>
+      <label>Monto pagado <input name="monto" type="number" step="0.01" min="0.01" value="${r.monto || ""}" required /></label>
+      <div><button class="btn">Registrar pago y reprogramar</button> <button type="button" class="btn s" onclick="saltarR('${r.id}')">Omitir período</button></div>
+    </form></div>` : ""}</article>`;
+  }
+
+  async function pagarR(id, e) {
+    e.preventDefault();
+    const r = db.recurrentes.find(x => x.id === id), el = e.target.elements, m = num(el.monto.value);
+    if (!(m > 0)) return;
+    await postProv("saveEgreso", {
+      egreso: {
+        Fecha: el.fecha.value, Categoria: r.cat, Moneda: el.moneda.value,
+        Metodo_Pago: el.metodo.value, Referencia: el.ref.value.trim(),
+        Concepto: r.nombre + " (Recurrente)", Tasa_BCV: getBcv(), Monto_Original: m
+      }
+    });
+    r.monto = m; r.moneda = el.moneda.value; r.prox = sigFecha(r); rpOpen = null;
+    saveExtraLocal(); render();
+    aviso(`${r.nombre} registrado en Google Sheets. Próximo pago: ${r.prox}`);
+  }
+
+  function saltarR(id) {
+    const r = db.recurrentes.find(x => x.id === id);
+    r.prox = sigFecha(r); rpOpen = null; saveExtraLocal(); render();
+    aviso(`Período omitido. Próximo pago: ${r.prox}`);
+  }
+
+  function borrarR(id) {
+    const r = db.recurrentes.find(x => x.id === id);
+    if (confirm(`¿Dejar de programar «${r.nombre}»? Los pagos ya registrados en caja se conservan.`)) {
+      db.recurrentes = db.recurrentes.filter(x => x.id !== id);
+      saveExtraLocal(); render();
+    }
+  }
+
+  function renderRec() {
+    const sc = $("#rc"), v = sc.value;
+    sc.innerHTML = db.categoriasEgreso.map(c => `<option>${esc(c)}</option>`).join("");
+    if (db.categoriasEgreso.includes(v)) sc.value = v;
+    const L = [...db.recurrentes].sort((a, b) => a.prox.localeCompare(b.prox));
+    const P = L.filter(r => dd(hoy(), r.prox) <= 7);
+    $("#lr").innerHTML = L.length ? L.map(filaRec).join("") : `<p class="em">Aún no has programado egresos recurrentes.</p>`;
+    $("#rp").hidden = !P.length;
+    $("#rp").innerHTML = P.length ? `<h2>📅 Egresos recurrentes por pagar (${P.length})</h2>` + P.map(filaRec).join("") : "";
+  }
+
+  /* ================= PROGRAMACIÓN DE PAGOS ================= */
+  function lunes(f) { return addD(f, -((new Date(f + "T00:00:00Z").getUTCDay() + 6) % 7)); }
+  function semana(k) { semIni = k ? addD(semIni, 7 * k) : lunes(hoy()); render(); }
+  function cambiarHorizonte(v) { db.horizonte = +v || 14; saveExtraLocal(); render(); }
+  function fechaRec(r) { const h = hoy(); return r.prox < h ? h : r.prox; }
+  function filasRec(dias) {
+    const h = db.horizonte || 14;
+    return db.recurrentes.filter(r => dd(hoy(), r.prox) < h || dias.includes(fechaRec(r))).sort((a, b) => a.prox.localeCompare(b.prox));
+  }
+  function setRecMonto(id, v) {
+    const r = db.recurrentes.find(x => x.id === id);
+    if (!r) return;
+    r.monto = +v || 0; r.moneda = "USD";
+    saveExtraLocal(); totProg();
+  }
+  function filasProg() {
+    const h = db.horizonte || 14;
+    return db.facturas.map(f => ({ f, ...estFactura(f) }))
+      .filter(x => x.e !== "pag" && (x.d < h || Object.values(db.programa[x.f.ID_Factura] || {}).some(v => v > 0)))
+      .sort((a, b) => String(a.f.Fecha_Vencimiento).localeCompare(String(b.f.Fecha_Vencimiento)));
+  }
+
+  function renderProg() {
+    if (!semIni) semIni = lunes(hoy());
+    const hy = hoy(), bcv = getBcv(), dias = [0, 1, 2, 3, 4, 5, 6].map(i => addD(semIni, i)), R = filasProg();
+    const NM = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+    $("#hz").value = db.horizonte || 14;
+    $("#sw").textContent = "Semana del " + fF(dias[0]) + " al " + fF(dias[6]);
+
+    const celda = (x, fe) => {
+      const val = (db.programa[x.f.ID_Factura] || {})[fe] || "";
+      return `<td class="${fe === x.f.Fecha_Vencimiento ? "vd" : ""}">
+        <input type="number" min="0" step="0.01" value="${val}"
+          oninput="this.nextElementSibling.textContent=+this.value>0?fmtBs(+this.value*getBcv()):''"
+          onchange="setProg('${x.f.ID_Factura}','${fe}',this.value)"
+          aria-label="Pago programado el ${fF(fe)}" title="${fe === x.f.Fecha_Vencimiento ? "Vence este día" : ""}" />
+        <small class="cb">${val > 0 ? fmtBs(+val * bcv) : ""}</small>
+      </td>`;
+    };
+
+    const RC = filasRec(dias), rcRow = r => {
+      const fe = fechaRec(r), d = dd(hy, r.prox), u = recUsd(r);
+      return `<tr class="rc">
+        <td><b>${esc(r.nombre)}</b><small style="display:block;">Recurrente · ${esc(r.cat)}</small></td>
+        <td>${frTxt(r)}</td><td>—</td>
+        <td class="n ${d < 0 ? "out" : ""}">${d}</td>
+        <td>${fF(r.prox)}</td>
+        <td class="n">${u ? fmtUSD(u) : "—"}</td>` +
+        dias.map(x => x === fe ? `<td class="rcd"><input type="number" min="0" step="0.01" value="${u ? u.toFixed(2) : ""}" placeholder="USD"
+          oninput="this.nextElementSibling.textContent=+this.value>0?fmtBs(+this.value*getBcv()):''"
+          onchange="setRecMonto('${r.id}',this.value)" aria-label="Monto de ${esc(r.nombre)}" /><small class="cb">${u ? fmtBs(u * bcv) : ""}</small></td>` : "<td></td>").join("") +
+        `<td class="n">—</td><td></td></tr>`;
+    };
+
+    $("#tg").innerHTML = R.length || RC.length ? `<table><thead><tr>
+      <th>Proveedor</th><th>Factura</th><th>Emisión</th><th class="n">Días</th><th>Vence</th><th class="n">Saldo ($)</th>` +
+      dias.map((fe, i) => `<th class="n${fe === hy ? " hoy" : ""}">${NM[i]}<small>${fF(fe)}</small></th>`).join("") +
+      `<th class="n">Programado</th><th class="n">Sin programar</th></tr></thead><tbody>` +
+      R.map(x => `<tr>
+        <td><b>${esc(x.f.Proveedor)}</b><small style="display:block;color:var(--mut);">${esc(x.f.Codigo_Prov)}</small><small id="px-${x.f.ID_Factura}" style="display:block;color:#b8482e;font-weight:700;"></small></td>
+        <td>${esc(x.f.Numero_Factura || "s/n")}</td>
+        <td>${fF(x.f.Fecha_Emision)}</td>
+        <td class="n ${x.d < 0 ? "out" : ""}">${x.d}</td>
+        <td>${fF(x.f.Fecha_Vencimiento)}</td>
+        <td class="n">${fmtUSD(x.s)}</td>` +
+        dias.map(fe => celda(x, fe)).join("") +
+        `<td class="n" id="pp-${x.f.ID_Factura}"></td><td class="n" id="ps-${x.f.ID_Factura}"></td></tr>`).join("") +
+      RC.map(rcRow).join("") +
+      `</tbody><tfoot>
+        <tr><td>Total a pagar (USD)</td><td colspan="5"></td>` + dias.map(fe => `<td class="n" id="pd-${fe}"></td>`).join("") + `<td class="n" id="pw"></td><td></td></tr>
+        <tr><td>Equivalente en Bs.</td><td colspan="5"></td>` + dias.map(fe => `<td class="n" id="pb-${fe}"></td>`).join("") + `<td class="n" id="pwb"></td><td></td></tr>
+        <tr><td>Registrar pagos del día</td><td colspan="5"></td>` + dias.map(fe => `<td class="n">${fe <= hy ? `<button class="btn s" id="pg-${fe}" onclick="pagarDia('${fe}')">Pagado</button>` : ""}</td>`).join("") + `<td></td><td></td></tr>
+      </tfoot></table>`
+      : `<p class="em">No hay facturas ni recurrentes que venzan en este plazo. Cambia el horizonte arriba o registra facturas en Cuentas por pagar.</p>`;
+    totProg();
+  }
+
+  function totProg() {
+    const dias = [0, 1, 2, 3, 4, 5, 6].map(i => addD(semIni, i)), R = filasProg(), bcv = getBcv();
+    let sw = 0, ss = 0;
+    dias.forEach(fe => {
+      let t = 0;
+      R.forEach(x => { t += +(db.programa[x.f.ID_Factura] || {})[fe] || 0; });
+      filasRec(dias).forEach(r => { if (fechaRec(r) === fe) t += recUsd(r); });
+      sw += t;
+      const a = $("#pd-" + fe); if (!a) return;
+      a.textContent = t ? fmtUSD(t) : "—";
+      $("#pb-" + fe).textContent = t ? fmtBs(t * bcv) : "";
+      const b = $("#pg-" + fe); if (b) b.disabled = !t;
+    });
+    if ($("#pw")) { $("#pw").textContent = sw ? fmtUSD(sw) : "—"; $("#pwb").textContent = sw ? fmtBs(sw * bcv) : ""; }
+
+    let tot = 0;
+    R.forEach(x => {
+      const pr = Object.values(db.programa[x.f.ID_Factura] || {}).reduce((a, v) => a + (+v || 0), 0), sin = x.s - pr;
+      tot += x.s; if (sin > 0.01) ss += sin;
+      const a = $("#pp-" + x.f.ID_Factura); if (!a) return;
+      a.textContent = pr ? fmtUSD(pr) : "—";
+      a.parentElement.classList.toggle("ex", sin < -0.01);
+      $("#px-" + x.f.ID_Factura).textContent = sin < -0.01 ? `Programado ${fmtUSD(pr)} · deuda ${fmtUSD(x.s)}` : "";
+      $("#ps-" + x.f.ID_Factura).innerHTML = Math.abs(sin) < 0.01 ? `<span class="in">✓ completo</span>` : sin > 0 ? fmtUSD(sin) : `<span class="out">Excede ${fmtUSD(-sin)}</span>`;
+    });
+
+    $("#kg").innerHTML = `
+      <div><span>Facturas en este plazo (${R.length})</span><b>${fmtUSD(tot)}</b><small>${fmtBs(tot * bcv)}</small></div>
+      <div><span>Programado esta semana</span><b class="in">${fmtUSD(sw)}</b><small>${fmtBs(sw * bcv)}</small></div>
+      <div><span>Sin programar</span><b class="${ss > 0.01 ? "out" : ""}">${fmtUSD(ss)}</b><small>${fmtBs(ss * bcv)}</small></div>`;
+  }
+
+  function setProg(id, fe, v) {
+    const m = +v || 0, p = db.programa[id] ??= {};
+    if (m > 0) p[fe] = m; else delete p[fe];
+    saveExtraLocal(); totProg();
+  }
+
+  function sugerir() {
+    let n = 0; const h = db.horizonte || 14, hy = hoy();
+    db.facturas.forEach(f => {
+      const x = estFactura(f);
+      if (x.e === "pag" || x.d >= h) return;
+      const p = db.programa[f.ID_Factura] ??= {};
+      if (Object.keys(p).length) return;
+      p[f.Fecha_Vencimiento < hy ? hy : f.Fecha_Vencimiento] = +x.s.toFixed(2);
+      n++;
+    });
+    if (!n) return aviso("No hay facturas sin programar en este plazo.");
+    saveExtraLocal(); render();
+    aviso(`${n} factura(s) programadas el día de su vencimiento (las vencidas, hoy).`);
+  }
+
+  async function pagarDia(fe) {
+    if (fe > hoy()) return;
+    const dias = [0, 1, 2, 3, 4, 5, 6].map(i => addD(semIni, i));
+    const L = [], RC = filasRec(dias).filter(r => fechaRec(r) === fe && recUsd(r) > 0);
+    filasProg().forEach(x => { const m = +(db.programa[x.f.ID_Factura] || {})[fe] || 0; if (m > 0) L.push({ f: x.f, m: Math.min(m, x.s) }); });
+    if (!L.length && !RC.length) return;
+    const t = L.reduce((a, x) => a + x.m, 0) + RC.reduce((a, r) => a + recUsd(r), 0);
+    if (!confirm(`¿Registrar como pagado lo del ${fF(fe)}?\n${L.length} factura(s) y ${RC.length} egreso(s) recurrente(s) por ${fmtUSD(t)}.\nSe enviarán a Google Sheets.`)) return;
+
+    const bcv = getBcv();
+    aviso("Registrando pagos en Google Sheets...");
+    for (const { f, m } of L) {
+      await postSilent("saveAbono", {
+        abono: {
+          ID_Factura: f.ID_Factura, ID_Proveedor: f.ID_Proveedor, Proveedor: f.Proveedor,
+          Numero_Factura: f.Numero_Factura, Fecha_Abono: fe, Metodo_Pago: "Transferencia",
+          Referencia: "Prog. Semanal", Moneda: "USD", Tasa_BCV: bcv, Monto_Original: +m.toFixed(2)
+        }
+      });
+      if (db.programa[f.ID_Factura]) delete db.programa[f.ID_Factura][fe];
+      await sleep(220);
+    }
+    for (const r of RC) {
+      const mOrig = r.moneda === "Bs" ? recBs(r) : recUsd(r);
+      await postSilent("saveEgreso", {
+        egreso: {
+          Fecha: fe, Categoria: r.cat, Moneda: r.moneda || "USD",
+          Metodo_Pago: "Transferencia", Referencia: "Recurrente",
+          Concepto: r.nombre + " (Recurrente)", Tasa_BCV: bcv, Monto_Original: +mOrig.toFixed(2)
+        }
+      });
+      r.prox = sigFecha(r);
+      await sleep(220);
+    }
+    saveExtraLocal();
+    await sleep(600);
+    await syncAll();
+    aviso(`Pagos del ${fF(fe)} registrados: ${fmtUSD(t)}`);
+  }
+
+  function pantalla() {
+    const d = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (d.requestFullscreen) d.requestFullscreen().catch(() => aviso("Pulsa F11 para ver en pantalla completa."));
+    else aviso("Pulsa F11 para ver en pantalla completa.");
+  }
+  document.addEventListener("fullscreenchange", () => {
+    $("#pf").textContent = document.fullscreenElement ? "⤡ Salir de pantalla completa" : "⤢ Pantalla completa";
+  });
+
+  /* ================= SOLICITAR PAGO POR WHATSAPP ================= */
+  function marcado(c) { return c.selUser ? c.sel : true; }
+  function waSel(id, v) { const c = db.contactos.find(x => x.id === id); if (c) { c.sel = v; c.selUser = true; saveExtraLocal(); } }
+  function telNorm(n) { let d = String(n).replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "58" + d.slice(1); return d; }
+  function fechasProg() {
+    const S = {};
+    filasProg().forEach(x => { const p = db.programa[x.f.ID_Factura] || {}; for (const fe in p) if (+p[fe] > 0) S[fe] = (S[fe] || 0) + (+p[fe]); });
+    db.recurrentes.forEach(r => { if (dd(hoy(), r.prox) < (db.horizonte || 14)) { const fe = fechaRec(r); S[fe] = (S[fe] || 0) + recUsd(r); } });
+    return Object.keys(S).sort().map(f => ({ f, t: S[f] }));
+  }
+  function waTexto(fe) {
+    const bcv = getBcv(), dn = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"][new Date(fe + "T00:00:00Z").getUTCDay()];
+    let tot = 0, n = 0, tx = `*Solicitud de pago - ${dn} ${fF(fe)}*\nTasa BCV: Bs. ${fmtVE(bcv)} por USD\n\n`;
+    filasProg().forEach(x => {
+      const m = +(db.programa[x.f.ID_Factura] || {})[fe] || 0; if (m <= 0) return;
+      tot += m; n++;
+      tx += `${n}. *${x.f.Proveedor}*\n   Factura: ${x.f.Numero_Factura || "s/n"}\n   Monto: $ ${fmtVE(m)} | Bs. ${fmtVE(m * bcv)}\n`;
+    });
+    db.recurrentes.filter(r => fechaRec(r) === fe).forEach(r => {
+      n++; const m = recUsd(r); tot += m;
+      tx += `${n}. *${r.nombre}* (egreso recurrente)\n   Rubro: ${r.cat}\n   Monto: ${m ? "$ " + fmtVE(m) + " | Bs. " + fmtVE(m * bcv) : "por definir"}\n`;
+    });
+    return tx + `\n*Total: $ ${fmtVE(tot)} | Bs. ${fmtVE(tot * bcv)}*`;
+  }
+  function abrirWA() {
+    waCola = []; const F = fechasProg();
+    if (!F.length) return aviso("Primero programa montos en algún día de la semana.");
+    const hy = hoy(), def = (F.find(x => x.f === hy) || F.find(x => x.f > hy) || F[0]).f;
+    $("#sd").innerHTML = F.map(x => `<option value="${x.f}">${fF(x.f)} · ${fmtUSD(x.t)}</option>`).join("");
+    $("#sd").value = def; waMsg(); waLista(); $("#wa").classList.add("open");
+  }
+  function closeWA() { $("#wa").classList.remove("open"); }
+  function waMsg() { $("#wt").value = waTexto($("#sd").value); waDone.clear(); waCola = []; waLista(); }
+  function waLista() {
+    $("#wl").innerHTML = db.contactos.length ? db.contactos.map(c => `<div class="wr">
+      <label style="flex-direction:row;align-items:center;gap:8px;flex:1;color:var(--text);font-size:13px;">
+        <input type="checkbox" ${marcado(c) ? "checked" : ""} onchange="waSel('${c.id}',this.checked)" />
+        <b>${esc(c.nombre)}</b><span style="color:var(--muted);">+${esc(c.tel)}</span>
+      </label>
+      <button type="button" class="btn s" onclick="waEnviar('${c.id}')">${waDone.has(c.id) ? "✓ Abierto · " : ""}Enviar</button>
+      <button type="button" class="btn x" onclick="waQuitar('${c.id}')">×</button></div>`).join("")
+      : `<p class="em">Aún no hay números. Añade el primero abajo.</p>`;
+    const sg = waCola.length ? db.contactos.find(c => c.id === waCola[0]) : null;
+    $("#wq").innerHTML = sg ? `<button type="button" class="btn" onclick="waSiguiente()">Abrir WhatsApp para ${esc(sg.nombre)} (${waCola.length} pendiente${waCola.length > 1 ? "s" : ""})</button><span style="color:var(--muted);font-size:12px;">El navegador solo permite abrir un chat por clic.</span>` : "";
+  }
+  function waAgregar() {
+    const n = $("#wn").value.trim(), t = telNorm($("#wp").value);
+    if (!n || t.length < 11) return alert("Escribe el nombre y el número con código de país, ej: 0414-1234567 o +58 414 1234567.");
+    db.contactos.push({ id: uid(), nombre: n, tel: t }); $("#wn").value = $("#wp").value = "";
+    saveExtraLocal(); waLista();
+  }
+  function waQuitar(id) { if (!confirm("¿Quitar este número de la lista?")) return; db.contactos = db.contactos.filter(c => c.id !== id); saveExtraLocal(); waLista(); }
+  function waUrl(c) { return "https://wa.me/" + c.tel + "?text=" + encodeURIComponent($("#wt").value); }
+  function waEnviar(id) { const c = db.contactos.find(x => x.id === id); if (!c || !$("#wt").value.trim()) return; const w = window.open(waUrl(c), "_blank"); if (w) w.opener = null; waDone.add(id); waLista(); }
+  function waTodos() { const L = db.contactos.filter(marcado); if (!L.length) return aviso("Marca al menos un número."); waCola = L.map(c => c.id); waDone.clear(); waSiguiente(); }
+  function waSiguiente() { const id = waCola.shift(); if (id) waEnviar(id); }
+  function waCopiar() { const t = $("#wt").value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => aviso("Mensaje copiado."), () => { $("#wt").select(); aviso("Selecciona y copia el mensaje (Ctrl+C)."); }); }
+
+  /* ================= RENDERIZADO GENERAL ================= */
   function estFactura(f) { const s = num(f.Saldo_USD), d = dd(hoy(), f.Fecha_Vencimiento); return { s, d, e: s < 0.01 ? "pag" : d < 0 ? "venc" : d <= 7 ? "prox" : "dia" }; }
 
   function render() {
+    document.querySelector("main").classList.toggle("ancho", tab === "g");
     document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === tab));
     document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === tab));
     if (!editProvId) $("#fp").elements.codigo.value = sigCodigo();
-    renderCxP(); renderProveedores(); renderDia(); renderBalance();
+    renderCxP(); renderProg(); renderProveedores(); renderDia(); renderRec(); renderBalance();
   }
 
   function renderCxP() {
@@ -1104,8 +1586,7 @@
     $("#cp").textContent = `${L.length} proveedor(es)`;
     $("#tp").innerHTML = L.length ? `<table><tr><th>Código</th><th>Razón Social / Marca</th><th>Cédula / RIF</th><th>Teléfono</th><th>Rubro</th><th>Condición</th><th>Estatus</th><th>Acciones</th></tr>` +
       L.map(p => {
-        const estatus = p.Estatus || "Activo";
-        const isMerc = p.Proveedor_Mercabar === "Sí";
+        const estatus = p.Estatus || "Activo", isMerc = p.Proveedor_Mercabar === "Sí";
         return `<tr>
           <td><strong>${esc(p.Codigo)}</strong></td>
           <td><strong>${esc(provNombre(p))}</strong>${isMerc ? `<span class="tg merc">🚜 Mercabar</span>` : ""}<br><small style="color:var(--muted)">${esc(provLegal(p))}</small></td>
@@ -1132,13 +1613,30 @@
     if (db.categoriasEgreso.includes(curCat)) sc.value = curCat;
     $("#lc").innerHTML = db.canalesIngreso.map((c, i) => `<span class="ch2">${esc(c.nombre)} (${esc(c.moneda)})<button onclick="quitarCanal(${i})">×</button></span>`).join("");
     $("#lk").innerHTML = db.categoriasEgreso.map((c, i) => `<span class="ch2">${esc(c)}<button onclick="quitarCategoria(${i})">×</button></span>`).join("");
+
     const mes = $("#mes").value || hoy().slice(0, 7), bcv = getBcv(), MM = db.movimientos.filter(m => String(m.Fecha).startsWith(mes)), D = {};
-    MM.forEach(m => { const d = D[m.Fecha] ??= { iUsd: 0, eUsd: 0 }; if (m.Tipo === "ingreso") d.iUsd += num(m.Monto_USD); else d.eUsd += num(m.Monto_USD); });
+    renderRubros(MM);
+    MM.filter(m => m.Tipo === "ingreso" || !rub || (m.Categoria_Canal || "Otros egresos") === rub).forEach(m => {
+      const d = D[m.Fecha] ??= { iUsd: 0, eUsd: 0, ci: {}, ce: {} };
+      const c = m.Categoria_Canal || (m.Tipo === "ingreso" ? "Otros ingresos" : "Otros egresos");
+      if (m.Tipo === "ingreso") { d.iUsd += num(m.Monto_USD); d.ci[c] = (d.ci[c] || 0) + num(m.Monto_USD); }
+      else { d.eUsd += num(m.Monto_USD); d.ce[c] = (d.ce[c] || 0) + num(m.Monto_USD); }
+    });
     const ds = Object.keys(D).sort().reverse(), I_usd = ds.reduce((t, k) => t + D[k].iUsd, 0), E_usd = ds.reduce((t, k) => t + D[k].eUsd, 0), rojos = ds.filter(k => D[k].eUsd > D[k].iUsd).length;
-    $("#km").innerHTML = `<div><span>Ingresos del mes</span><b class="in">${fmtUSD(I_usd)}</b><small>${fmtBs(I_usd * bcv)}</small></div><div><span>Egresos del mes</span><b class="out">${fmtUSD(E_usd)}</b><small>${fmtBs(E_usd * bcv)}</small></div><div><span>Saldo del mes</span><b class="${I_usd - E_usd < 0 ? "out" : "in"}">${fmtUSD(I_usd - E_usd)}</b><small>${fmtBs((I_usd - E_usd) * bcv)}</small></div><div><span>Días en déficit</span><b class="${rojos ? "out" : ""}">${rojos}</b><small>Egresos &gt; Ingresos</small></div>`;
+    $("#km").innerHTML = `
+      <div><span>Ingresos del mes</span><b class="in">${fmtUSD(I_usd)}</b><small>${fmtBs(I_usd * bcv)}</small></div>
+      <div><span>Egresos ${rub ? "de «" + esc(rub) + "»" : "del mes"}</span><b class="out">${fmtUSD(E_usd)}</b><small>${fmtBs(E_usd * bcv)}</small></div>
+      <div><span>Saldo ${rub ? "filtrado" : "del mes"}</span><b class="${I_usd - E_usd < 0 ? "out" : "in"}">${fmtUSD(I_usd - E_usd)}</b><small>${fmtBs((I_usd - E_usd) * bcv)}</small></div>
+      <div><span>Días en déficit</span><b class="${rojos ? "out" : ""}">${rojos}</b><small>Egresos &gt; Ingresos</small></div>
+      ${rub ? `<div><span>Peso sobre ingresos</span><b>${I_usd ? Math.round((E_usd / I_usd) * 100) + "%" : "—"}</b><small>Del rubro ${esc(rub)}</small></div>` : ""}`;
     barras("#cg", ds.slice().reverse().map(d => ({ t: d, l: d.slice(8), i: D[d].iUsd, e: D[d].eUsd })));
-    $("#cd").innerHTML = ds.length ? `<table><tr><th>Fecha</th><th class="n">Ingresos ($)</th><th class="n">Egresos ($)</th><th class="n">Diferencia ($)</th><th class="n">Diferencia (Bs.)</th></tr>` + ds.map(d => { const dif = D[d].iUsd - D[d].eUsd; return `<tr><td>${d}</td><td class="n in">${fmtUSD(D[d].iUsd)}</td><td class="n out">${fmtUSD(D[d].eUsd)}</td><td class="n ${dif < 0 ? "out" : "in"}"><b>${fmtUSD(dif)}</b></td><td class="n">${fmtBs(dif * bcv)}</td></tr>`; }).join("") + `</table>` : `<p class="em">Sin movimientos en este mes.</p>`;
-    const M = [...MM].sort((a, b) => String(b.Fecha).localeCompare(String(a.Fecha)));
+    const det = o => Object.entries(o).map(([k, v]) => esc(k) + " " + fmtUSD(v)).join(" · ");
+    $("#cd").innerHTML = ds.length ? `<table><tr><th>Fecha</th><th class="n">Ingresos ($)</th><th class="n">Egresos ($)</th><th class="n">Diferencia ($)</th><th class="n">Diferencia (Bs.)</th><th>Detalle</th></tr>` +
+      ds.map(d => {
+        const x = D[d], dif = x.iUsd - x.eUsd;
+        return `<tr><td>${d}</td><td class="n in">${fmtUSD(x.iUsd)}</td><td class="n out">${fmtUSD(x.eUsd)}</td><td class="n ${dif < 0 ? "out" : "in"}"><b>${fmtUSD(dif)}</b></td><td class="n">${fmtBs(dif * bcv)}</td><td style="white-space:normal;font-size:11.5px;color:var(--muted);">${x.iUsd ? "<div>Ing: " + det(x.ci) + "</div>" : ""}${x.eUsd ? "<div>Egr: " + det(x.ce) + "</div>" : ""}</td></tr>`;
+      }).join("") + `</table>` : `<p class="em">Sin movimientos en este mes.</p>`;
+    const M = [...MM].filter(m => !rub || (m.Tipo === "egreso" && (m.Categoria_Canal || "Otros egresos") === rub)).sort((a, b) => String(b.Fecha).localeCompare(String(a.Fecha)));
     $("#tm").innerHTML = M.length ? `<table><tr><th>Fecha</th><th>Tipo</th><th>Canal / Categoría</th><th>Concepto</th><th>Ref.</th><th class="n">Original</th><th class="n">Equiv. $</th><th class="n">Equiv. Bs.</th><th></th></tr>` + M.map(m => `<tr><td>${esc(m.Fecha)}</td><td class="${m.Tipo === "ingreso" ? "in" : "out"}"><b>${m.Tipo === "ingreso" ? "Ingreso" : "Egreso"}</b></td><td>${esc(m.Categoria_Canal)}</td><td>${esc(m.Concepto)}</td><td>${esc(m.Referencia)}</td><td class="n">${esc(m.Moneda_Canal)} ${fmtVE(num(m.Monto_Original))}</td><td class="n">${fmtUSD(num(m.Monto_USD))}</td><td class="n">${fmtBs(num(m.Monto_Bs))}</td><td><button class="btn x" onclick="borrarM('${m.ID_Movimiento}')">✕</button></td></tr>`).join("") + `</table>` : `<p class="em">Sin movimientos en este mes.</p>`;
   }
 
@@ -1164,11 +1662,87 @@
     $(id).innerHTML = L.length ? L.map(([k, v]) => `<div class="hb"><span>${esc(k)}</span><em style="width:${Math.max(2, (v / L[0][1]) * 100)}%"></em><span>${fmtUSD(v)}</span></div>`).join("") : `<p class="em">${emptyMsg}</p>`;
   }
 
+  /* ================= EXPORTACIÓN COMPLETA E INDIVIDUAL ================= */
+  function openExportModal() { $("#exportModal").classList.add("open"); }
+  function closeExportModal() { $("#exportModal").classList.remove("open"); }
+
+  function exportarTodoJSON() {
+    const payload = {
+      app: "HyperMarket_SLWA_Proveedores",
+      version: 2,
+      fechaExportacion: new Date().toISOString(),
+      tasaBCV: getBcv(),
+      proveedores: db.proveedores,
+      facturas: db.facturas,
+      abonos: db.abonos,
+      movimientos: db.movimientos,
+      recurrentes: db.recurrentes,
+      programa: db.programa,
+      horizonte: db.horizonte,
+      contactos: db.contactos,
+      canalesIngreso: db.canalesIngreso,
+      categoriasEgreso: db.categoriasEgreso
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Respaldo_Completo_SLWA_${hoy()}.json`;
+    a.click();
+    aviso("Respaldo completo (.json) descargado.");
+  }
+
+  function exportarTodoExcel() {
+    if (typeof XLSX === "undefined") return aviso("Librería Excel no disponible; usa Respaldo .json.");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(getProveedoresExportMatrix()), "Proveedores");
+
+    const facMat = [
+      ["ID_Factura", "ID_Proveedor", "Codigo_Prov", "Proveedor", "RIF", "Numero_Factura", "Numero_Control", "Fecha_Emision", "Fecha_Vencimiento", "Moneda", "Tasa_BCV", "Monto_Original", "Monto_USD", "Abonado_USD", "Saldo_USD", "Estado", "Origen"],
+      ...db.facturas.map(f => [f.ID_Factura, f.ID_Proveedor, f.Codigo_Prov, f.Proveedor, f.RIF, f.Numero_Factura, f.Numero_Control || "", f.Fecha_Emision, f.Fecha_Vencimiento, f.Moneda, f.Tasa_BCV, f.Monto_Original, f.Monto_USD, f.Abonado_USD, f.Saldo_USD, f.Estado, f.Origen || "Manual"])
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(facMat), "Facturas");
+
+    const abMat = [
+      ["ID_Abono", "ID_Factura", "ID_Proveedor", "Proveedor", "Numero_Factura", "Fecha_Abono", "Metodo_Pago", "Referencia", "Moneda", "Tasa_BCV", "Monto_Original", "Monto_USD", "Monto_Bs"],
+      ...db.abonos.map(a => [a.ID_Abono, a.ID_Factura, a.ID_Proveedor, a.Proveedor, a.Numero_Factura, a.Fecha_Abono, a.Metodo_Pago, a.Referencia || "", a.Moneda, a.Tasa_BCV, a.Monto_Original, a.Monto_USD, a.Monto_Bs])
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(abMat), "Abonos");
+
+    const movMat = [
+      ["ID_Movimiento", "Fecha", "Tipo", "Categoria_Canal", "Proveedor", "Concepto", "Metodo_Pago", "Referencia", "Moneda_Canal", "Tasa_BCV", "Monto_Original", "Monto_USD", "Monto_Bs"],
+      ...db.movimientos.map(m => [m.ID_Movimiento, m.Fecha, m.Tipo, m.Categoria_Canal, m.Proveedor || "", m.Concepto || "", m.Metodo_Pago || "", m.Referencia || "", m.Moneda_Canal || "USD", m.Tasa_BCV || getBcv(), m.Monto_Original, m.Monto_USD, m.Monto_Bs])
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(movMat), "Movimientos");
+
+    const recMat = [
+      ["id", "nombre", "cat", "moneda", "monto", "freq", "n", "prox", "dia"],
+      ...db.recurrentes.map(r => [r.id, r.nombre, r.cat, r.moneda || "USD", r.monto || 0, r.freq, r.n || 7, r.prox, r.dia || ""])
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recMat), "Recurrentes");
+
+    const progRows = [["ID_Factura", "Codigo_Prov", "Numero_Factura", "Fecha_Programada", "Monto_USD", "Horizonte"]];
+    for (const facId in db.programa) {
+      const fObj = db.facturas.find(f => f.ID_Factura === facId);
+      for (const fe in db.programa[facId]) {
+        if (+db.programa[facId][fe] > 0) progRows.push([facId, fObj ? fObj.Codigo_Prov : "", fObj ? fObj.Numero_Factura : "", fe, +db.programa[facId][fe], db.horizonte]);
+      }
+    }
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(progRows), "Programa");
+
+    const contMat = [["id", "nombre", "tel", "sel", "selUser"], ...db.contactos.map(c => [c.id, c.nombre, c.tel, c.sel !== false, !!c.selUser])];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(contMat), "Contactos");
+
+    const listRows = [["Tipo", "Nombre", "Moneda"], ...db.canalesIngreso.map(c => ["canal", c.nombre, c.moneda]), ...db.categoriasEgreso.map(c => ["categoria", c, ""])];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(listRows), "Listas");
+
+    XLSX.writeFile(wb, `Base_Datos_Completa_SLWA_${hoy()}.xlsx`);
+    aviso("Libro Excel completo (.xlsx) descargado.");
+  }
+
   function exportarCSV() {
     const headers = ["ID_Factura", "Codigo_Prov", "Proveedor", "RIF", "Nro_Factura", "Emision", "Vencimiento", "Moneda", "Monto_USD", "Abonado_USD", "Saldo_USD", "Estado"];
     const rows = [headers.join(";"), ...db.facturas.map(f => [f.ID_Factura, f.Codigo_Prov, f.Proveedor, f.RIF, f.Numero_Factura, f.Fecha_Emision, f.Fecha_Vencimiento, f.Moneda, f.Monto_USD, f.Abonado_USD, f.Saldo_USD, f.Estado].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";"))];
-    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Cuentas_Por_Pagar_SLWA_${hoy()}.csv`; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = `Cuentas_Por_Pagar_SLWA_${hoy()}.csv`; a.click();
   }
 
   function getProveedoresExportMatrix() {
@@ -1187,6 +1761,427 @@
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(getProveedoresExportMatrix()), "Proveedores");
     XLSX.writeFile(wb, `Directorio_Proveedores_SLWA_${hoy()}.xlsx`);
   }
+
+  /* ================= IMPORTADOR SELECTIVO DE BASE DE DATOS ================= */
+  function normHeaderKey(h) {
+    return String(h || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "_");
+  }
+
+  function parseProveedoresAoa(aoa) {
+    if (!aoa || aoa.length < 2) return [];
+    const headers = aoa[0].map(normHeaderKey);
+    const col = (...names) => { for (const n of names) { const idx = headers.findIndex(h => h === n || h.includes(n)); if (idx !== -1) return idx; } return -1; };
+    const iCod = col("codigo"), iRaz = col("razon_social", "nombre_legal", "nombre"), iCom = col("nombre_comercial", "marca", "tienda");
+    const iCed = col("cedula", "ci"), iRif = col("rif"), iDirF = col("direccion_fiscal", "direccion");
+    const iTipoP = col("tipo_persona"), iCondF = col("condicion_fiscal"), iTel = col("telefono_principal", "telefono");
+    const iWha = col("whatsapp"), iCor = col("correo_facturacion", "correo", "email"), iCont = col("persona_contacto", "contacto");
+    const iDirA = col("direccion_almacen", "almacen"), iBan = col("banco"), iTipC = col("tipo_cuenta");
+    const iCue = col("numero_cuenta", "cuenta"), iTit = col("titular_cuenta", "titular"), iRifT = col("rif_ci_titular");
+    const iPmTel = col("pago_movil_tel", "pago_movil_telefono"), iPmBan = col("pago_movil_banco"), iPmId = col("pago_movil_id");
+    const iDiv = col("cuenta_divisas", "divisas", "zelle", "binance"), iRub = col("categoria_rubro", "rubro", "categoria");
+    const iCondP = col("condicion_pago"), iDias = col("dias_credito", "dias"), iLim = col("limite_credito", "limite");
+    const iMon = col("moneda_facturacion", "moneda"), iIva = col("retencion_iva_pct", "ret_iva"), iIslr = col("retencion_islr_pct", "ret_islr");
+    const iEst = col("estatus", "estado"), iMerc = col("proveedor_mercabar", "mercabar"), iMercRub = col("rubros_mercabar");
+    if (iRaz === -1 && iCom === -1) return [];
+
+    const lista = [];
+    for (let r = 1; r < aoa.length; r++) {
+      const row = aoa[r]; if (!row || !row.length) continue;
+      const raz = iRaz >= 0 ? String(row[iRaz] || "").trim() : "", com = iCom >= 0 ? String(row[iCom] || "").trim() : "";
+      if (!raz && !com) continue;
+      const diasVal = iDias >= 0 ? parseInt(row[iDias] || "0", 10) || 0 : 0;
+      const condPago = iCondP >= 0 && row[iCondP] ? String(row[iCondP]).trim() : (diasVal > 0 ? "Crédito" : "Contado");
+      lista.push({
+        Codigo: iCod >= 0 ? String(row[iCod] || "").trim() : "", Razon_Social: raz || com, Nombre_Comercial: com,
+        Cedula: iCed >= 0 ? formatCedulaStr(row[iCed]) : "", RIF: iRif >= 0 ? formatRifStr(row[iRif]) : "",
+        Direccion_Fiscal: iDirF >= 0 ? String(row[iDirF] || "").trim() : "",
+        Tipo_Persona: iTipoP >= 0 && row[iTipoP] ? String(row[iTipoP]).trim() : "Persona Jurídica",
+        Condicion_Fiscal: iCondF >= 0 && row[iCondF] ? String(row[iCondF]).trim() : "Contribuyente Ordinario",
+        Telefono_Principal: iTel >= 0 ? String(row[iTel] || "").trim() : "", WhatsApp: iWha >= 0 ? String(row[iWha] || "").trim() : "",
+        Correo_Facturacion: iCor >= 0 ? String(row[iCor] || "").trim().toLowerCase() : "", Persona_Contacto: iCont >= 0 ? String(row[iCont] || "").trim() : "",
+        Direccion_Almacen: iDirA >= 0 ? String(row[iDirA] || "").trim() : "", Banco: iBan >= 0 ? String(row[iBan] || "").trim() : "",
+        Tipo_Cuenta: iTipC >= 0 && row[iTipC] ? String(row[iTipC]).trim() : "Corriente",
+        Numero_Cuenta: iCue >= 0 ? String(row[iCue] || "").replace(/\D/g, "").slice(0, 20) : "",
+        Titular_Cuenta: iTit >= 0 ? String(row[iTit] || "").trim() : "", RIF_CI_Titular: iRifT >= 0 ? formatRifStr(row[iRifT]) : "",
+        Pago_Movil_Telefono: iPmTel >= 0 ? String(row[iPmTel] || "").trim() : "", Pago_Movil_Banco: iPmBan >= 0 ? String(row[iPmBan] || "").trim() : "",
+        Pago_Movil_ID: iPmId >= 0 ? formatRifStr(row[iPmId]) : "", Cuenta_Divisas: iDiv >= 0 ? String(row[iDiv] || "").trim() : "",
+        Categoria_Rubro: iRub >= 0 && row[iRub] ? String(row[iRub]).trim() : "Otros",
+        Condicion_Pago: condPago, Dias_Credito: String(condPago === "Contado" ? 0 : diasVal),
+        Limite_Credito: iLim >= 0 ? String(row[iLim] || "0") : "0",
+        Moneda_Facturacion: iMon >= 0 && row[iMon] ? String(row[iMon]).trim() : "Multimoneda ($ / Bs)",
+        Retencion_IVA_Pct: iIva >= 0 && row[iIva] !== "" ? String(row[iIva]) : "75",
+        Retencion_ISLR_Pct: iIslr >= 0 && row[iIslr] !== "" ? String(row[iIslr]) : "0",
+        Estatus: iEst >= 0 && row[iEst] ? String(row[iEst]).trim() : "Activo",
+        Proveedor_Mercabar: iMerc >= 0 && row[iMerc] ? String(row[iMerc]).trim() : "No",
+        Rubros_Mercabar: iMercRub >= 0 ? String(row[iMercRub] || "").trim() : ""
+      });
+    }
+    return lista;
+  }
+
+  function aoaToObjects(aoa) {
+    if (!aoa || aoa.length < 2) return [];
+    const headers = aoa[0].map(h => String(h || "").trim());
+    return aoa.slice(1).filter(r => r && r.some(v => String(v ?? "").trim() !== "")).map(r => {
+      const o = {}; headers.forEach((h, i) => { if (h) o[h] = r[i] ?? ""; }); return o;
+    });
+  }
+
+  function parseJSONImport(j) {
+    const bcv = num(j.tasaBCV || (j.tasa && j.tasa.valor)) || getBcv();
+    const isGestorPrev = !j.app && Array.isArray(j.proveedores) && (!j.proveedores.length || "codigo" in j.proveedores[0] || "nombre" in j.proveedores[0]);
+
+    if (isGestorPrev) {
+      const provs = (j.proveedores || []).map(p => {
+        const letra = (p.docLetra || "").toUpperCase();
+        const rawDoc = String(p.rif || "").trim();
+        const rifFmt = letra === "V" ? "" : formatRifStr((letra || "J") + rawDoc);
+        const cedFmt = letra === "V" ? formatCedulaStr("V" + rawDoc) : "";
+        const dias = parseInt(p.dias || 0, 10) || 0;
+        return {
+          _srcId: p.id || "", Codigo: p.codigo || "", Razon_Social: p.nombre || "", Nombre_Comercial: p.nombre || "",
+          Cedula: cedFmt, RIF: rifFmt, Telefono_Principal: p.telefono || "", Banco: p.banco || "",
+          Tipo_Cuenta: p.tipoCuenta || "Corriente", Numero_Cuenta: String(p.cuenta || "").replace(/\D/g, "").slice(0, 20),
+          Condicion_Pago: dias > 0 ? "Crédito" : "Contado", Dias_Credito: String(dias),
+          Moneda_Facturacion: "Multimoneda ($ / Bs)", Estatus: "Activo", Proveedor_Mercabar: "No"
+        };
+      });
+      const pMap = Object.fromEntries(provs.map(p => [p._srcId, p]));
+      const facs = [], abs = [];
+      (j.facturas || []).forEach(f => {
+        const p = pMap[f.prov] || {};
+        facs.push({
+          _srcId: f.id || "", Codigo_Prov: p.Codigo || "", Proveedor: p.Nombre_Comercial || p.Razon_Social || "Proveedor",
+          RIF: p.RIF || p.Cedula || "", Numero_Factura: f.numero || "s/n", Numero_Control: "",
+          Fecha_Emision: f.emision || hoy(), Fecha_Vencimiento: f.vence || f.emision || hoy(),
+          Moneda: "USD", Tasa_BCV: bcv, Monto_Original: num(f.monto), Monto_USD: num(f.monto), Origen: "Importación"
+        });
+        (f.abonos || []).forEach(a => {
+          abs.push({
+            _facSrcId: f.id || "", Codigo_Prov: p.Codigo || "", Proveedor: p.Nombre_Comercial || p.Razon_Social || "Proveedor",
+            Numero_Factura: f.numero || "s/n", Fecha_Abono: a.fecha || hoy(), Metodo_Pago: "Transferencia",
+            Referencia: "Importado", Moneda: "USD", Tasa_BCV: num(a.tasa) || bcv, Monto_Original: num(a.monto), Monto_USD: num(a.monto)
+          });
+        });
+      });
+      const movs = (j.movimientos || []).map(m => ({
+        Fecha: m.fecha || hoy(), Tipo: m.tipo || "egreso",
+        Categoria_Canal: m.cat || (m.fac ? "Pago a proveedores" : m.tipo === "ingreso" ? "Otros ingresos" : "Otros egresos"),
+        Concepto: m.concepto || "", Metodo_Pago: "Transferencia", Referencia: "",
+        Moneda_Canal: "USD", Tasa_BCV: bcv, Monto_Original: num(m.monto), _fromFac: !!m.fac
+      }));
+      const recs = (j.recurrentes || []).map(r => ({ ...r, moneda: r.moneda || "USD", id: r.id || uid() }));
+      const canales = Array.isArray(j.canales) ? j.canales.map(c => typeof c === "string" ? { nombre: c, moneda: "Bs" } : c) : [];
+      const cats = Array.isArray(j.categorias) ? j.categorias : [];
+      return {
+        sourceLabel: "Archivo de Gestor-de-Proveedores.html (.json)",
+        proveedores: provs, facturas: facs, abonos: abs, movimientos: movs,
+        recurrentes: recs,
+        programa: { data: j.programa || {}, horizonte: +j.horizonte || 14, count: Object.values(j.programa || {}).reduce((t, o) => t + Object.keys(o || {}).length, 0) },
+        contactos: j.contactos || [],
+        listas: { canalesIngreso: canales, categoriasEgreso: cats }
+      };
+    }
+
+    const progObj = j.programa || {};
+    return {
+      sourceLabel: j.app ? "Respaldo Completo HyperMarket SLWA (.json)" : "Archivo JSON",
+      proveedores: j.proveedores || [],
+      facturas: (j.facturas || []).map(f => ({ ...f, _srcId: f.ID_Factura || "" })),
+      abonos: (j.abonos || []).map(a => ({ ...a, _facSrcId: a.ID_Factura || "" })),
+      movimientos: (j.movimientos || []).map(m => ({ ...m, _fromFac: m.Categoria_Canal === "Pago a proveedores" && String(m.Concepto || "").toLowerCase().includes("abono") })),
+      recurrentes: j.recurrentes || [],
+      programa: { data: progObj, horizonte: +j.horizonte || 14, count: Object.values(progObj).reduce((t, o) => t + Object.keys(o || {}).length, 0) },
+      contactos: j.contactos || [],
+      listas: { canalesIngreso: j.canalesIngreso || [], categoriasEgreso: j.categoriasEgreso || [] }
+    };
+  }
+
+  function handleGlobalImportFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const ext = file.name.split(".").pop().toLowerCase();
+    const reader = new FileReader();
+
+    if (ext === "json") {
+      reader.onload = ev => {
+        try {
+          const j = JSON.parse(ev.target.result);
+          openImportModal(parseJSONImport(j));
+        } catch (err) { alert("No se pudo leer el archivo JSON: " + err.message); }
+      };
+      reader.readAsText(file, "UTF-8");
+    } else if (ext === "csv") {
+      reader.onload = ev => {
+        const lines = ev.target.result.replace(/\r\n/g, "\n").split("\n").filter(l => l.trim());
+        const sep = lines[0] && lines[0].split(";").length > lines[0].split(",").length ? ";" : ",";
+        const aoa = lines.map(l => l.split(sep).map(c => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim()));
+        const provs = parseProveedoresAoa(aoa);
+        openImportModal({
+          sourceLabel: `Archivo CSV (${file.name})`,
+          proveedores: provs, facturas: [], abonos: [], movimientos: [], recurrentes: [],
+          programa: { data: {}, horizonte: 14, count: 0 }, contactos: [], listas: { canalesIngreso: [], categoriasEgreso: [] }
+        });
+      };
+      reader.readAsText(file, "UTF-8");
+    } else {
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+          const getSheet = name => {
+            const found = wb.SheetNames.find(s => s.toLowerCase() === name.toLowerCase());
+            return found ? XLSX.utils.sheet_to_json(wb.Sheets[found], { header: 1, raw: false }) : null;
+          };
+          const provAoa = getSheet("Proveedores") || XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false });
+          const provs = parseProveedoresAoa(provAoa);
+          const facs = aoaToObjects(getSheet("Facturas")).map(f => ({ ...f, _srcId: f.ID_Factura || "" }));
+          const abs = aoaToObjects(getSheet("Abonos")).map(a => ({ ...a, _facSrcId: a.ID_Factura || "" }));
+          const movs = aoaToObjects(getSheet("Movimientos")).map(m => ({ ...m, _fromFac: m.Categoria_Canal === "Pago a proveedores" && String(m.Concepto || "").toLowerCase().includes("abono") }));
+          const recs = aoaToObjects(getSheet("Recurrentes")).map(r => ({ ...r, id: r.id || uid(), monto: num(r.monto), n: +r.n || 7 }));
+          const progRows = aoaToObjects(getSheet("Programa"));
+          const progData = {}; let progHor = 14;
+          progRows.forEach(r => {
+            const k = r.ID_Factura || `${r.Codigo_Prov}|${r.Numero_Factura}`;
+            if (k && r.Fecha_Programada && num(r.Monto_USD) > 0) { (progData[k] ??= {})[r.Fecha_Programada] = num(r.Monto_USD); }
+            if (+r.Horizonte > 0) progHor = +r.Horizonte;
+          });
+          const conts = aoaToObjects(getSheet("Contactos")).map(c => ({ id: c.id || uid(), nombre: c.nombre, tel: String(c.tel || "").replace(/\D/g, ""), sel: c.sel !== "false" && c.sel !== false, selUser: c.selUser === "true" || c.selUser === true }));
+          const listRows = aoaToObjects(getSheet("Listas"));
+          const canales = listRows.filter(x => x.Tipo === "canal").map(x => ({ nombre: x.Nombre, moneda: x.Moneda || "Bs" }));
+          const cats = listRows.filter(x => x.Tipo === "categoria").map(x => x.Nombre);
+
+          openImportModal({
+            sourceLabel: `Libro Excel (${file.name})`,
+            proveedores: provs, facturas: facs, abonos: abs, movimientos: movs, recurrentes: recs,
+            programa: { data: progData, horizonte: progHor, count: progRows.length }, contactos: conts,
+            listas: { canalesIngreso: canales, categoriasEgreso: cats }
+          });
+        } catch (err) { alert("No se pudo leer el archivo Excel: " + err.message); }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    input.value = "";
+  }
+
+  function openImportModal(parsed) {
+    pendingImport = parsed;
+    $("#impSource").innerHTML = `<strong>Origen detectado:</strong> ${esc(parsed.sourceLabel)}`;
+    const listCount = (parsed.listas.canalesIngreso.length || 0) + (parsed.listas.categoriasEgreso.length || 0);
+    const defs = [
+      { key: "proveedores", label: "Directorio de Proveedores", desc: "Se envían a Google Sheets", count: parsed.proveedores.length },
+      { key: "listas", label: "Canales de Ingreso y Categorías de Egreso", desc: "Se guardan en Google Sheets", count: listCount },
+      { key: "facturas", label: "Facturas por Pagar (CxP)", desc: "Se vinculan a los proveedores en Google Sheets", count: parsed.facturas.length },
+      { key: "abonos", label: "Abonos / Pagos a Facturas", desc: "Se registran sobre sus facturas en Google Sheets", count: parsed.abonos.length },
+      { key: "movimientos", label: "Movimientos de Caja (Ingresos y otros Egresos)", desc: "Ingresos diarios y egresos generales en Google Sheets", count: parsed.movimientos.length },
+      { key: "recurrentes", label: "Egresos Recurrentes", desc: "Se guardan en tu programación local", count: parsed.recurrentes.length },
+      { key: "programa", label: "Programación Semanal de Pagos", desc: "Celdas de pagos planificados", count: parsed.programa.count || 0 },
+      { key: "contactos", label: "Agenda de Contactos WhatsApp", desc: "Números para solicitar pagos", count: parsed.contactos.length }
+    ];
+
+    $("#impList").innerHTML = defs.map(d => `
+      <div class="imp-row ${d.count ? "" : "disabled"}">
+        <label>
+          <input type="checkbox" class="imp-chk" data-key="${d.key}" ${d.count ? "checked" : "disabled"} />
+          <span><strong>${d.label}</strong><br><small style="color:var(--muted);">${d.desc}</small></span>
+        </label>
+        <span class="imp-badge">${d.count} reg.</span>
+      </div>`).join("");
+
+    $("#impProgressWrap").hidden = true;
+    $("#impProgressFill").style.width = "0%";
+    $("#impConfirmBtn").disabled = !defs.some(d => d.count > 0);
+    $("#impCancelBtn").disabled = false;
+    $("#importModal").classList.add("open");
+  }
+
+  function closeImportModal() { if (!importRunning) { $("#importModal").classList.remove("open"); pendingImport = null; } }
+  function toggleAllImportChecks(state) { document.querySelectorAll(".imp-chk:not(:disabled)").forEach(c => c.checked = state); }
+
+  async function ejecutarImportacionSelectiva() {
+    if (!pendingImport || importRunning) return;
+    const sel = new Set([...document.querySelectorAll(".imp-chk:checked")].map(c => c.dataset.key));
+    if (!sel.size) return aviso("Marca al menos un módulo para importar.");
+
+    importRunning = true;
+    $("#impConfirmBtn").disabled = true; $("#impCancelBtn").disabled = true;
+    $("#impProgressWrap").hidden = false;
+    const setProgUI = (pct, msg) => { $("#impProgressFill").style.width = pct + "%"; $("#impStatus").textContent = msg; };
+
+    const skipDup = $("#impSkipDup").checked;
+    const localMode = $("#impLocalMode").value;
+    const p = pendingImport;
+
+    try {
+      // 1. Proveedores
+      if (sel.has("proveedores") && p.proveedores.length) {
+        setProgUI(10, `Importando ${p.proveedores.length} proveedores a Google Sheets...`);
+        const cleanProvs = p.proveedores.map(({ _srcId, ...rest }) => rest);
+        await postSilent("importProveedores", { proveedores: cleanProvs });
+        await sleep(1600);
+        await syncAll();
+      }
+
+      // 2. Listas (Canales y Categorías)
+      if (sel.has("listas")) {
+        setProgUI(25, "Actualizando canales de ingreso y categorías...");
+        const cIn = p.listas.canalesIngreso || [], cEg = p.listas.categoriasEgreso || [];
+        if (localMode === "replace") {
+          if (cIn.length) db.canalesIngreso = cIn;
+          if (cEg.length) db.categoriasEgreso = cEg;
+        } else {
+          cIn.forEach(c => { if (!db.canalesIngreso.some(x => x.nombre.toLowerCase() === c.nombre.toLowerCase())) db.canalesIngreso.push(c); });
+          cEg.forEach(c => { if (!db.categoriasEgreso.some(x => x.toLowerCase() === c.toLowerCase())) db.categoriasEgreso.push(c); });
+        }
+        await postSilent("saveListas", { canalesIngreso: db.canalesIngreso, categoriasEgreso: db.categoriasEgreso });
+        await sleep(500);
+      }
+
+      // Helper para encontrar proveedor en db.proveedores
+      const findRealProv = (codigo, nombre, rif) => db.proveedores.find(x =>
+        (codigo && x.Codigo && x.Codigo.toLowerCase() === String(codigo).toLowerCase()) ||
+        (rif && x.RIF && x.RIF.toLowerCase() === String(rif).toLowerCase()) ||
+        (nombre && (provNombre(x).toLowerCase() === String(nombre).toLowerCase() || provLegal(x).toLowerCase() === String(nombre).toLowerCase()))
+      );
+
+      // 3. Facturas
+      if (sel.has("facturas") && p.facturas.length) {
+        let idx = 0;
+        for (const f of p.facturas) {
+          idx++;
+          setProgUI(25 + Math.round((idx / p.facturas.length) * 25), `Importando factura ${idx}/${p.facturas.length}...`);
+          const rp = findRealProv(f.Codigo_Prov, f.Proveedor, f.RIF) || {};
+          const provId = rp.ID_Proveedor || f.ID_Proveedor || "";
+          const codProv = rp.Codigo || f.Codigo_Prov || "";
+          const nomProv = provNombre(rp) || f.Proveedor || "Proveedor";
+          if (skipDup && db.facturas.some(x => (x.ID_Proveedor === provId || x.Codigo_Prov === codProv) && String(x.Numero_Factura).toLowerCase() === String(f.Numero_Factura).toLowerCase())) continue;
+
+          await postSilent("saveFactura", {
+            factura: {
+              ID_Factura: "", ID_Proveedor: provId, Codigo_Prov: codProv, Proveedor: nomProv,
+              RIF: rp.RIF || rp.Cedula || f.RIF || "", Numero_Factura: String(f.Numero_Factura || "s/n"),
+              Numero_Control: f.Numero_Control || "", Fecha_Emision: f.Fecha_Emision || hoy(),
+              Fecha_Vencimiento: f.Fecha_Vencimiento || f.Fecha_Emision || hoy(),
+              Moneda: f.Moneda || "USD", Tasa_BCV: num(f.Tasa_BCV) || getBcv(),
+              Monto_Original: num(f.Monto_Original), Monto_USD: num(f.Monto_USD) || num(f.Monto_Original),
+              Origen: f.Origen || "Importación"
+            }
+          });
+          await sleep(220);
+        }
+        await sleep(900);
+        await syncAll();
+      }
+
+      // 4. Abonos
+      if (sel.has("abonos") && p.abonos.length) {
+        let idx = 0;
+        for (const a of p.abonos) {
+          idx++;
+          setProgUI(50 + Math.round((idx / p.abonos.length) * 20), `Importando abono ${idx}/${p.abonos.length}...`);
+          const rf = db.facturas.find(x =>
+            (a._facSrcId && x.ID_Factura === a._facSrcId) ||
+            (String(x.Numero_Factura).toLowerCase() === String(a.Numero_Factura).toLowerCase() &&
+              ((a.Codigo_Prov && x.Codigo_Prov === a.Codigo_Prov) || (a.Proveedor && x.Proveedor.toLowerCase() === String(a.Proveedor).toLowerCase())))
+          );
+          if (!rf) continue;
+          if (skipDup && db.abonos.some(x => x.ID_Factura === rf.ID_Factura && x.Fecha_Abono === a.Fecha_Abono && Math.abs(num(x.Monto_USD) - num(a.Monto_USD)) < 0.02)) continue;
+          if (num(rf.Saldo_USD) < 0.01) continue;
+
+          await postSilent("saveAbono", {
+            abono: {
+              ID_Factura: rf.ID_Factura, ID_Proveedor: rf.ID_Proveedor, Proveedor: rf.Proveedor,
+              Numero_Factura: rf.Numero_Factura, Fecha_Abono: a.Fecha_Abono || hoy(),
+              Metodo_Pago: a.Metodo_Pago || "Transferencia", Referencia: a.Referencia || "Importado",
+              Moneda: a.Moneda || "USD", Tasa_BCV: num(a.Tasa_BCV) || getBcv(), Monto_Original: num(a.Monto_Original)
+            }
+          });
+          await sleep(220);
+        }
+        await sleep(800);
+      }
+
+      // 5. Movimientos
+      if (sel.has("movimientos") && p.movimientos.length) {
+        const omitirDeAbonos = sel.has("abonos");
+        const filtrados = p.movimientos.filter(m => !(omitirDeAbonos && m._fromFac));
+        const ingresosPorFecha = {};
+        const egresos = [];
+        filtrados.forEach(m => {
+          if (m.Tipo === "ingreso") {
+            const fe = m.Fecha || hoy();
+            (ingresosPorFecha[fe] ??= []).push({ canal: m.Categoria_Canal || "Otros ingresos", moneda: m.Moneda_Canal || "Bs", monto: num(m.Monto_Original), tasa: num(m.Tasa_BCV) || getBcv() });
+          } else egresos.push(m);
+        });
+
+        const fechasIng = Object.keys(ingresosPorFecha);
+        const totalMovOps = fechasIng.length + egresos.length;
+        let done = 0;
+
+        for (const fe of fechasIng) {
+          done++;
+          setProgUI(70 + Math.round((done / Math.max(1, totalMovOps)) * 20), `Importando ingresos del ${fe}...`);
+          await postSilent("saveIngresosDia", { fecha: fe, tasaBCV: ingresosPorFecha[fe][0].tasa, items: ingresosPorFecha[fe] });
+          await sleep(220);
+        }
+        for (const eg of egresos) {
+          done++;
+          setProgUI(70 + Math.round((done / Math.max(1, totalMovOps)) * 20), `Importando egreso ${done}/${totalMovOps}...`);
+          if (skipDup && db.movimientos.some(x => x.Tipo === "egreso" && x.Fecha === eg.Fecha && x.Categoria_Canal === eg.Categoria_Canal && Math.abs(num(x.Monto_Original) - num(eg.Monto_Original)) < 0.02 && x.Concepto === eg.Concepto)) continue;
+          await postSilent("saveEgreso", {
+            egreso: {
+              Fecha: eg.Fecha || hoy(), Categoria: eg.Categoria_Canal || "Otros egresos",
+              Moneda: eg.Moneda_Canal || "USD", Metodo_Pago: eg.Metodo_Pago || "Transferencia",
+              Referencia: eg.Referencia || "", Concepto: eg.Concepto || "",
+              Tasa_BCV: num(eg.Tasa_BCV) || getBcv(), Monto_Original: num(eg.Monto_Original)
+            }
+          });
+          await sleep(220);
+        }
+      }
+
+      // 6. Recurrentes, Contactos y Programación (sincronización final antes de mapear IDs de programa)
+      setProgUI(92, "Guardando módulos locales y sincronizando...");
+      await syncAll();
+
+      if (sel.has("recurrentes")) {
+        if (localMode === "replace") db.recurrentes = p.recurrentes;
+        else p.recurrentes.forEach(r => { if (!db.recurrentes.some(x => x.nombre.toLowerCase() === r.nombre.toLowerCase() && x.prox === r.prox)) db.recurrentes.push(r); });
+      }
+      if (sel.has("contactos")) {
+        if (localMode === "replace") db.contactos = p.contactos;
+        else p.contactos.forEach(c => { if (!db.contactos.some(x => x.tel === c.tel)) db.contactos.push(c); });
+      }
+      if (sel.has("programa")) {
+        if (localMode === "replace") db.programa = {};
+        if (p.programa.horizonte) db.horizonte = p.programa.horizonte;
+        const srcFacById = Object.fromEntries(p.facturas.map(f => [f._srcId, f]));
+        for (const oldKey in p.programa.data) {
+          let targetId = oldKey;
+          if (!db.facturas.some(x => x.ID_Factura === oldKey)) {
+            const sf = srcFacById[oldKey];
+            const match = sf ? db.facturas.find(x => String(x.Numero_Factura).toLowerCase() === String(sf.Numero_Factura).toLowerCase() && (x.Codigo_Prov === sf.Codigo_Prov || x.Proveedor === sf.Proveedor))
+              : db.facturas.find(x => `${x.Codigo_Prov}|${x.Numero_Factura}` === oldKey);
+            if (match) targetId = match.ID_Factura;
+          }
+          db.programa[targetId] = Object.assign(db.programa[targetId] || {}, p.programa.data[oldKey]);
+        }
+      }
+
+      saveExtraLocal();
+      render();
+      setProgUI(100, "✅ Importación completada con éxito.");
+      aviso("Importación selectiva completada.");
+      setTimeout(() => { importRunning = false; closeImportModal(); }, 900);
+    } catch (err) {
+      importRunning = false;
+      $("#impConfirmBtn").disabled = false; $("#impCancelBtn").disabled = false;
+      setProgUI(0, "❌ Error durante la importación: " + err.message);
+    }
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeWA(); closeProvModal(); closeExportModal(); if (!importRunning) closeImportModal(); }
+  });
 </script>
 </body>
 </html>
